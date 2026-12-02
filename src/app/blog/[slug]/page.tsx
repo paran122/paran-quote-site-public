@@ -49,63 +49,77 @@ const CTA_RULES: {
   description: string;
   label: string;
 }[] = [
-  // ── 디자인 카테고리별 (디자인별 필터 deep-link) ──
+  // ── 디자인 주제 글 → 새 서비스 상세 (2026-11-19: 블로그로 들어온 방문이 서비스로 이어지지 않아 사례 목록 대신 서비스로 연결) ──
   {
     keywords: ["현수막", "엑스배너", "x배너", "x-배너", "롤배너", "롤업배너", "배너"],
-    href: "/work?view=design&design=인쇄물",
-    title: "배너·현수막 디자인 사례를 확인해보세요",
-    description: "실제 행사에서 제작한 현수막·엑스배너 작업물을 보여드립니다",
-    label: "배너·현수막 디자인",
+    href: "/services/banner",
+    title: "현수막·X배너 디자인과 제작을 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "현수막·X배너 서비스",
   },
   {
     keywords: ["포스터"],
-    href: "/work?view=design&design=인쇄물",
-    title: "행사 포스터 디자인 사례",
-    description: "공공기관·기업 행사 포스터 작업물을 모아봤어요",
-    label: "포스터 디자인",
+    href: "/services/poster",
+    title: "행사 포스터 디자인을 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "포스터 서비스",
   },
   {
     keywords: ["자료집", "카탈로그", "책자", "에세이집", "제본", "무선제본", "중철제본"],
-    href: "/work?view=design&design=인쇄물",
-    title: "자료집·카탈로그 디자인 사례",
-    description: "편집부터 제본까지 완성된 행사 자료집을 확인하세요",
-    label: "카탈로그 디자인",
+    href: "/services/booklet",
+    title: "자료집·책자 편집과 인쇄를 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "책자·자료집 서비스",
   },
   {
-    keywords: ["리플렛", "리플릿", "팸플릿"],
-    href: "/work?view=design&design=인쇄물",
-    title: "리플렛 디자인 사례",
-    description: "행사 안내·홍보용 리플렛 디자인을 보여드립니다",
-    label: "리플렛 디자인",
+    keywords: ["리플렛", "리플릿", "팸플릿", "팜플렛"],
+    href: "/services/leaflet",
+    title: "리플렛 디자인과 인쇄를 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "리플렛 서비스",
   },
   {
     keywords: ["카드뉴스", "sns 콘텐츠", "sns콘텐츠", "인스타그램"],
-    href: "/work?view=design&design=디지털",
-    title: "카드뉴스·SNS 콘텐츠 사례",
-    description: "행사 결과·홍보를 위한 카드뉴스 작업물을 모았어요",
-    label: "카드뉴스 디자인",
+    href: "/services/card-news",
+    title: "카드뉴스 제작을 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "카드뉴스 서비스",
   },
   {
-    keywords: ["전시부스", "포토존", "체험부스", "공간연출"],
-    href: "/work?view=design&design=공간",
-    title: "전시부스·포토존 디자인 사례",
-    description: "공공기관·기업 행사장 부스와 포토존을 확인하세요",
-    label: "전시부스 디자인",
+    keywords: ["ppt", "발표자료", "프레젠테이션"],
+    href: "/services/ppt",
+    title: "행사 진행 PPT 디자인을 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "행사 PPT 서비스",
   },
-  // ── 행사 유형별 (행사별 필터 deep-link) ──
+  {
+    keywords: ["포토존", "포토월"],
+    href: "/services/photo-wall",
+    title: "포토월 디자인과 설치를 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "포토월 서비스",
+  },
+  {
+    keywords: ["전시부스", "체험부스", "공간연출", "부스"],
+    href: "/services/booth-graphic",
+    title: "부스 그래픽 디자인과 제작을 맡기고 싶다면",
+    description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+    label: "부스 그래픽 서비스",
+  },
+  // ── 행사 유형별 → 행사 대행 서비스 (2026-11-19: 사례 목록 대신 새 행사 대행 페이지로. 규칙 자리·키워드는 그대로) ──
   {
     keywords: ["포럼", "심포지엄"],
-    href: "/work?view=event&category=컨퍼런스·세미나",
-    title: "포럼·심포지엄 대행 사례",
-    description: "국제 포럼·학술 행사 운영 실적을 확인하세요",
-    label: "포럼 사례",
+    href: "/services/event-agency",
+    title: "포럼·심포지엄을 기획부터 운영까지 맡기고 싶다면",
+    description: "행사 대행 사례를 보고 상담을 요청할 수 있습니다",
+    label: "행사 대행 서비스",
   },
   {
     keywords: ["세미나", "컨퍼런스", "학술"],
-    href: "/work?view=event&category=컨퍼런스·세미나",
-    title: "세미나·컨퍼런스 대행 사례",
-    description: "기업·공공기관 세미나 운영 사례를 확인하세요",
-    label: "세미나 사례",
+    href: "/services/event-agency",
+    title: "세미나·컨퍼런스를 기획부터 운영까지 맡기고 싶다면",
+    description: "행사 대행 사례를 보고 상담을 요청할 수 있습니다",
+    label: "행사 대행 서비스",
   },
   // ── 가이드/일반 ──
   {
@@ -150,6 +164,14 @@ const CTA_RULES: {
     description: "실적의 60% 이상이 공공기관 행사입니다",
     label: "포트폴리오",
   },
+  // ── 행사 기획·대행 글 → 행사 대행 서비스 (2026-11-19). 맨 끝에 두어 위 규칙과 점수가 같으면 위 규칙이 먼저 ──
+  {
+    keywords: ["행사 기획", "행사기획", "행사 대행", "행사대행", "행사 운영", "행사운영"],
+    href: "/services/event-agency",
+    title: "행사를 기획부터 운영까지 맡기고 싶다면",
+    description: "행사 대행 사례를 보고 상담을 요청할 수 있습니다",
+    label: "행사 대행 서비스",
+  },
 ];
 
 function getServiceCTA(
@@ -184,6 +206,16 @@ function getServiceCTA(
   }
 
   if (bestMatch) return bestMatch;
+
+  // 2-1) 종이·규격·인쇄 일반 글: 맞는 서비스가 하나로 정해지지 않으면 서비스 목록으로
+  if (["스노우지", "아트지", "용지", "종이", "인쇄", "cmyk", "사이즈", "규격"].some((kw) => text.includes(kw))) {
+    return {
+      href: "/services/",
+      title: "인쇄물 디자인부터 제작까지 맡기고 싶다면",
+      description: "구성을 고르면 금액이 바로 보이고, 그대로 견적을 요청할 수 있습니다",
+      label: "서비스 보기",
+    };
+  }
 
   // 3) 폴백 — 회사소개
   return {
@@ -482,8 +514,8 @@ export default async function BlogDetailPage({ params }: Props) {
                 </div>
                 <div className="mt-3 flex items-center gap-1.5 text-[13px] text-slate-500">
                   <span>문의</span>
-                  <a href="mailto:info@parancompany.co.kr" className="text-primary hover:underline">
-                    info@parancompany.co.kr
+                  <a href="mailto:cs@parancompany.co.kr" className="text-primary hover:underline">
+                    cs@parancompany.co.kr
                   </a>
                   <span>·</span>
                   <Link href="/authors/kim-mikyung" className="font-medium text-primary hover:underline">

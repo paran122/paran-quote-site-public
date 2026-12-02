@@ -1,0 +1,41 @@
+{
+ "pages": [
+  "services",
+  "cart",
+  "request",
+  "requests",
+  "guide",
+  "work",
+  "about",
+  "privacy",
+  "work/p"
+ ],
+ "ssr": {
+  "work": "/work-list"
+ },
+ "services": [
+  "banner",
+  "booklet",
+  "booth-graphic",
+  "booth-operation",
+  "card-news",
+  "event-agency",
+  "leaflet",
+  "photo-wall",
+  "poster",
+  "ppt"
+ ],
+ "sitemap": [
+  "/about",
+  "/services/banner",
+  "/services/booklet",
+  "/services/booth-graphic",
+  "/services/booth-operation",
+  "/services/card-news",
+  "/services/event-agency",
+  "/services/leaflet",
+  "/services/photo-wall",
+  "/services/poster",
+  "/services/ppt"
+ ]
+}

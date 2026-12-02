@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { parseReferralFromMemo } from "@/lib/referralSources";
 import { formatPriceWon } from "@/lib/pricing";
+import { totalWon, type QuoteRevision, type QuoteRow as StoredQuoteRow } from "@/lib/quote/view";
+import { QuoteLinkAndEdit, type QuoteSaved } from "./QuoteEditor";
 
 /* ── 타입 ── */
 export interface QuoteItem {
@@ -38,6 +40,11 @@ export interface QuoteItem {
   attachments: Array<{ name: string; url: string; size: number; type: string }> | null;
   status: string;
   created_at: string;
+  updated_at?: string | null;
+  /** 담당자가 고쳐 저장한 견적 차수들(없으면 접수 내용 그대로) */
+  revisions?: QuoteRevision[] | null;
+  /** 고객 견적 링크 경로 (/q/…) */
+  link_path?: string | null;
 }
 
 interface QuoteNote {
@@ -59,6 +66,11 @@ const STATUS_STYLE: Record<string, { bg: string; text: string; icon: typeof Cloc
 };
 
 /* ── 유틸 ── */
+/** 합계 표시. 저장 단위(만 원·원)가 접수 종류마다 달라 totalWon 으로 맞춘다. */
+function formatTotal(q: QuoteItem) {
+  return formatPriceWon(totalWon(q) / 10000);
+}
+
 export function isInquiry(q: QuoteItem) {
   return q.event_name === "문의" || q.event_type === "문의";
 }
@@ -224,12 +236,41 @@ export function QuoteDetail({
   quote: q,
   updatingId,
   onStatusChange,
+  onQuoteSaved,
+  onDeleted,
 }: {
   quote: QuoteItem;
   updatingId: string | null;
   onStatusChange: (id: string, status: string) => void;
+  onQuoteSaved: (id: string, saved: QuoteSaved) => void;
+  onDeleted: (id: string) => void;
 }) {
   const inquiry = isInquiry(q);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (deleting) return;
+    const label = `${q.quote_number} · ${inquiry ? q.contact_name : `${q.organization} - ${q.event_name}`}`;
+    if (!window.confirm(`이 접수를 삭제할까요?
+
+${label}
+
+내부 메모와 견적 이력도 함께 지워지고, 고객의 견적 링크는 열리지 않게 됩니다. 되돌릴 수 없습니다.`)) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/quotes/${q.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data?.error || "삭제하지 못했습니다");
+        return;
+      }
+      onDeleted(q.id);
+    } catch {
+      alert("삭제하지 못했습니다. 연결을 확인해 주세요.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className="border-t border-slate-100 px-4 py-3 space-y-3 bg-slate-50/30">
@@ -296,7 +337,9 @@ export function QuoteDetail({
       {/* 견적 항목 */}
       {!inquiry && q.cart_items.length > 0 && (
         <div>
-          <span className="text-xs text-slate-400 mb-1 block">견적 항목</span>
+          <span className="text-xs text-slate-400 mb-1 block">
+            {q.revisions && q.revisions.length > 0 ? "접수 때 항목 (합계는 최신 견적)" : "견적 항목"}
+          </span>
           <div className="bg-white rounded-md p-2.5 space-y-1 border border-slate-100">
             {q.cart_items.map((item, i) => (
               <div key={i} className="flex justify-between text-sm">
@@ -313,7 +356,7 @@ export function QuoteDetail({
             ))}
             <div className="border-t border-slate-100 pt-1 mt-1 flex justify-between font-medium text-sm">
               <span>합계</span>
-              <span>{formatPriceWon(q.total_amount)}</span>
+              <span>{formatTotal(q)}</span>
             </div>
             {q.discount_amount && q.discount_amount > 0 && (
               <div className="flex justify-between text-sm text-red-500">
@@ -351,6 +394,13 @@ export function QuoteDetail({
         <AttachmentList attachments={q.attachments} />
       )}
 
+      {/* 고객 견적 링크 · 견적 수정 */}
+      <QuoteLinkAndEdit
+        quote={q as unknown as StoredQuoteRow}
+        linkPath={q.link_path ?? null}
+        onSaved={(saved) => onQuoteSaved(q.id, saved)}
+      />
+
       {/* 내부 메모 */}
       <NotesSection quoteId={q.id} />
 
@@ -376,6 +426,15 @@ export function QuoteDetail({
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={deleting}
+          className="ml-auto inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+        >
+          <Trash2 className="w-3 h-3" />
+          {deleting ? "삭제하는 중..." : "접수 삭제"}
+        </button>
       </div>
     </div>
   );
@@ -413,7 +472,7 @@ export function QuoteRow({
       {!inquiry && (
         <div className="text-right shrink-0">
           <p className="text-sm font-semibold text-slate-900">
-            {formatPriceWon(q.total_amount)}
+            {formatTotal(q)}
           </p>
         </div>
       )}

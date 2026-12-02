@@ -1,0 +1,131 @@
+/* 홈 '견적·문의' 칸 (2026-11-19). 차분하게: 흰 바탕, 옅은 회색 카드, 연두는 주 버튼과 선택 체크에만.
+   먼저 필요한 일을 고르면 오른쪽이 바뀐다: 디자인·제작물 → 서비스 고르기(금액 바로), 그 외 → 짧은 문의 양식. */
+.hqi{background:#fff;color:#15141a;padding:96px 20px;font-family:'__Poppins_9808a3',Pretendard,"Pretendard FB Noto","Pretendard FB Malgun",sans-serif;word-break:keep-all;scroll-margin-top:90px;border-top:1px solid #ececf0}
+.hqi-wrap{max-width:1210px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"copy side" "direct side";grid-template-rows:auto 1fr;column-gap:56px;row-gap:0;align-items:start}
+.hqi-copy{grid-area:copy}.hqi-side{grid-area:side;min-width:0}.hqi-direct{grid-area:direct}
+.hqi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hqi-copy h2{margin:0 0 12px;font-size:clamp(28px,3.1vw,42px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.hqi-copy>p{margin:0 0 24px;font-size:17px;line-height:1.7;color:#4a4954;max-width:34em}
+.hqi a{color:#15141a;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* 필요한 일 고르기: 사이트 옵션 칩과 같은 규칙(검정 테두리 + 연두 체크) */
+.hqi-need{border:0;margin:0 0 28px;padding:0;display:grid;gap:10px;min-width:0}
+.hqi-opt{display:block;cursor:pointer}
+.hqi-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.hqi-opt-box{position:relative;display:grid;gap:4px;padding:16px 52px 16px 18px;background:#fff;border:1px solid #cfcfd7;border-radius:14px;transition:border-color .15s}
+.hqi-opt-box b{font-size:17px;font-weight:700;line-height:1.4}
+.hqi-opt-box small{font-size:14px;line-height:1.55;color:#5c5b66}
+.hqi-ck{position:absolute;right:16px;top:50%;width:22px;height:22px;margin-top:-11px;opacity:0;transition:opacity .15s}
+.hqi-ck circle{fill:#c3ff00}.hqi-ck path{fill:none;stroke:#15141a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hqi-opt:hover .hqi-opt-box{border-color:#8a8994}
+.hqi-opt input:checked+.hqi-opt-box{border-color:#15141a;box-shadow:inset 0 0 0 1px #15141a}
+.hqi-opt input:checked+.hqi-opt-box .hqi-ck{opacity:1}
+.hqi-opt input:focus-visible+.hqi-opt-box{outline:3px solid #15141a;outline-offset:2px}
+
+.hqi-direct{margin:0;padding-top:22px;border-top:1px solid #dcdce2;font-size:15px;line-height:1.8;color:#15141a;display:flex;flex-wrap:wrap;gap:0 18px}
+.hqi-direct span{white-space:nowrap}
+.hqi-direct a{font-weight:600;text-decoration:none}
+.hqi-direct a:hover{text-decoration:underline}
+.hqi-direct .hqi-hours{flex-basis:100%;color:#6b6a75;font-size:14px}
+
+/* 오른쪽 칸: 고른 것에 따라 하나만 보인다 */
+.hqi-panel{background:#f6f6f8;border:1px solid #e3e3e8;border-radius:20px;padding:32px;display:grid;gap:16px;align-content:start;scroll-margin-top:96px}
+.hqi-panel h3{margin:0;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.hqi-lead-on{margin:0;font-size:15px;line-height:1.65;color:#4a4954}
+.hqi-form{display:none}
+.hqi:has(#hqi-need-agency:checked) .hqi-form,.hqi:has(#hqi-need-unsure:checked) .hqi-form{display:grid}
+.hqi:has(#hqi-need-agency:checked) .hqi-quote,.hqi:has(#hqi-need-unsure:checked) .hqi-quote{display:none}
+.hqi-t-agency,.hqi-t-unsure{display:none}
+.hqi:has(#hqi-need-agency:checked) .hqi-t-agency,.hqi:has(#hqi-need-unsure:checked) .hqi-t-unsure{display:inline}
+
+.hqi-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.hqi-chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #cfcfd7;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;background:#fff}
+.hqi-chips a:hover{border-color:#15141a}
+.hqi-go,.hqi-submit{appearance:none;border:0;border-radius:999px;background:#c3ff00;color:#15141a;font:inherit;font-size:17px;font-weight:700;min-height:56px;padding:0 28px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:filter .15s}
+.hqi a.hqi-go{text-decoration:none}
+.hqi-go:hover,.hqi-submit:hover{filter:brightness(.94)}
+.hqi-submit:disabled{cursor:progress;filter:grayscale(.4);opacity:.75}
+.hqi-fine{margin:0;font-size:14px;line-height:1.75;color:#5c5b66}
+.hqi-link{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:600;color:#15141a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+
+.hqi-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hqi-field{display:grid;gap:6px;min-width:0}
+.hqi-field label{font-size:14px;font-weight:600;color:#15141a}
+.hqi-field label span{margin-left:4px;font-size:12px;font-weight:500;color:#5c5b66}
+.hqi-field input,.hqi-field textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;color:#15141a;background:#fff;border:1px solid #b9b9c3;border-radius:10px;padding:12px 14px;min-height:48px}
+.hqi-field textarea{resize:vertical;min-height:112px}
+.hqi-field input::placeholder,.hqi-field textarea::placeholder{color:#6f6e7a}
+.hqi-hint{margin:0;font-size:13px;line-height:1.55;color:#5c5b66}
+.hqi-field input:focus-visible,.hqi-field textarea:focus-visible,.hqi-consent input:focus-visible,.hqi-submit:focus-visible,.hqi-go:focus-visible,.hqi a:focus-visible,.hqi-link:focus-visible{outline:3px solid #15141a;outline-offset:2px}
+.hqi-field [aria-invalid=true]{border-color:#b3261e}
+.hqi-note,.hqi-error{margin:0;font-size:14px;line-height:1.5;color:#b3261e}
+.hqi-error{padding:12px 14px;border:1px solid #b3261e;border-radius:10px;background:#fff5f4}
+.hqi-honey{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hqi-consent{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.6;color:#4a4954;cursor:pointer}
+.hqi-consent input{width:20px;height:20px;margin:2px 0 0;accent-color:#15141a}
+
+/* 첨부: 끌어다 놓거나 눌러서 고름. 파일 고르기 입력을 칸 전체에 투명하게 덮어 키보드·화면낭독기로도 그대로 쓴다 */
+.hqi-drop{position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 18px;border:1.5px dashed #9c9ba7;border-radius:12px;background:#fff;transition:border-color .15s,background .15s}
+.hqi-drop input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;padding:0;border:0}
+.hqi-drop svg{width:28px;height:28px;fill:none;stroke:#15141a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hqi-drop p{margin:0;display:grid;gap:2px}
+.hqi-drop b{font-size:15px;font-weight:600;line-height:1.5}
+.hqi-drop p>span{font-size:13px;line-height:1.5;color:#5c5b66}
+.hqi-coarse-pointer{display:none}
+@media (hover:none) and (pointer:coarse){.hqi-fine-pointer{display:none}.hqi-coarse-pointer{display:inline}}
+.hqi-drop:hover{border-color:#15141a}
+.hqi-drop.is-over{border-color:#15141a;border-style:solid;background:#f3ffd1}
+.hqi-drop:has(input:focus-visible){outline:3px solid #15141a;outline-offset:2px}
+.hqi-filelist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hqi-filelist:empty{display:none}
+.hqi-filelist li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:6px 6px 6px 12px;border:1px solid #e3e3e8;border-radius:10px;background:#fff;font-size:14px;line-height:1.4}
+.hqi-filelist .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hqi-filelist .sz{color:#5c5b66;font-size:13px;white-space:nowrap}
+.hqi-filelist button{appearance:none;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#15141a;min-width:44px;min-height:44px;border-radius:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hqi-filelist button:hover{background:#f0f0f3}
+.hqi-filelist button:focus-visible{outline:3px solid #15141a;outline-offset:1px}
+
+@media (max-width:900px){
+ .hqi{padding:64px 16px}
+ .hqi-wrap{grid-template-columns:1fr;grid-template-areas:"copy" "side" "direct";grid-template-rows:auto;row-gap:24px}
+ .hqi-need{margin-bottom:0}
+ .hqi-panel{padding:22px 18px;border-radius:16px}
+ .hqi-row{grid-template-columns:1fr}
+ .hqi-direct{padding-top:20px;flex-direction:column;gap:0}
+}
+@media (prefers-reduced-motion:reduce){.hqi-go,.hqi-submit,.hqi-opt-box,.hqi-ck,.hqi-drop{transition:none}}
+/* 2026-11-20 홈의 마지막 칸: 견적 요청하는 곳이라는 게 드러나게 어두운 바탕(첫 화면과 같은 색)으로 닫는다. 카드는 밝게 둬서 고를 것과 양식이 또렷하게 */
+.hqi{background:#15141a;color:#fff;border-top:0;padding-top:104px;padding-bottom:104px}
+.hqi-copy h2{color:#fff;font-size:clamp(32px,3.6vw,48px);margin-bottom:14px}
+.hqi-copy>p{color:#c9c8d2;margin-bottom:32px}
+.hqi-need legend{padding:0;margin:0 0 12px;font-size:18px;font-weight:700;line-height:1.4;color:#fff}
+.hqi-opt-box{border-color:transparent;color:#15141a}
+.hqi-opt:hover .hqi-opt-box{border-color:#c3ff00}
+.hqi-opt input:checked+.hqi-opt-box{border-color:#c3ff00;box-shadow:inset 0 0 0 2px #c3ff00}
+.hqi-opt input:focus-visible+.hqi-opt-box{outline:3px solid #c3ff00;outline-offset:3px}
+.hqi-panel{background:#fff;border-color:transparent;color:#15141a}
+.hqi-direct{border-top-color:rgba(255,255,255,.18);color:#fff}
+.hqi .hqi-direct a{color:#fff}
+.hqi-direct .hqi-hours{color:#a9a7b3}
+.hqi-drop{background:#fafafb}
+/* 2026-11-20 셋 중 하나를 고르는 칸이라는 게 보이게: 칸마다 왼쪽에 고르는 동그라미(안 고른 칸은 빈 동그라미, 고른 칸은 연두 체크), 안 고른 칸은 한 단계 물러나게 */
+.hqi-need legend span{margin-left:8px;font-size:14px;font-weight:500;color:#a9a7b3}
+.hqi-opt-box{padding:16px 18px 16px 56px;background:#eeeef2}
+.hqi-opt-box b{color:#3f3e48}
+.hqi-dot{position:absolute;left:18px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:2px solid #8a8994;background:#fff;box-sizing:border-box;transition:border-color .15s}
+.hqi-dot .hqi-ck{position:absolute;right:auto;left:-2px;top:-2px;margin:0;width:24px;height:24px}
+.hqi-opt:hover .hqi-dot{border-color:#15141a}
+.hqi-opt input:checked+.hqi-opt-box{background:#fff}
+.hqi-opt input:checked+.hqi-opt-box b{color:#15141a}
+.hqi-opt input:checked+.hqi-opt-box .hqi-dot{border-color:#c3ff00}
+@media (prefers-reduced-motion:reduce){.hqi-dot{transition:none}}
+/* 2026-11-20 검토 반영: 어두운 바탕의 링크 초점은 연두로, 도착했을 때 머리 바로 아래에 붙게, 빈 동그라미를 한 단계 진하게, 작은 글 링크는 누르는 높이를 키움 */
+.hqi{scroll-margin-top:75px}
+.hqi .hqi-direct a:focus-visible{outline-color:#c3ff00}
+.hqi-dot{border-color:#6b6a75}
+.hqi-fine a,.hqi-fine .hqi-link{display:inline-block;padding:9px 2px;margin:-9px 0}
+.hqi-only-agency{display:none}
+.hqi:has(#hqi-need-agency:checked) .hqi-only-agency{display:block}
+.hqi-panel a{font-size:inherit}
+/* 2026-11-20 선택 체크는 전환 없이 바로 바뀐다(전환 도중이면 두 칸이 다 고른 것처럼 보였다) */
+.hqi-ck{transition:none}

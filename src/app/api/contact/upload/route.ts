@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       }
       if (file.size > MAX_FILE_SIZE) {
         return NextResponse.json(
-          { error: `${file.name}: 파일 크기는 50MB 이하여야 합니다. 더 큰 파일은 info@parancompany.co.kr로 보내주세요.` },
+          { error: `${file.name}: 파일 크기는 50MB 이하여야 합니다. 더 큰 파일은 cs@parancompany.co.kr로 보내주세요.` },
           { status: 400 }
         );
       }
@@ -144,6 +144,8 @@ export async function POST(request: Request) {
       name: string;
       path: string;
       token: string;
+      /** 서명된 업로드 주소(Supabase 클라이언트 없이 올리는 화면용) */
+      signedUrl: string;
       type: string;
       size: number;
     }[] = [];
@@ -176,6 +178,7 @@ export async function POST(request: Request) {
         name: file.name,
         path,
         token: data.token,
+        signedUrl: data.signedUrl,
         type: contentType,
         size: file.size,
       });

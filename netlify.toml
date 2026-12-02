@@ -12,3 +12,144 @@
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# 인트라넷 [진행 사례] 화면이 견적 구성 옵션 목록을 읽음(공개 정보, 2026-11-14). 다른 파일은 열지 않음
+[[headers]]
+  for = "/assets/catalog.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/store/assets/catalog.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# >>> store-routes (export_bundle.py 가 씀, 직접 고치지 말 것)
+[[redirects]]
+  from = "/work/p"
+  to = "/work/p/:c"
+  status = 301
+  force = true
+  query = {c = ":c"}
+[[redirects]]
+  from = "/"
+  to = "/store/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services"
+  to = "/store/services/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/cart"
+  to = "/store/cart/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/request"
+  to = "/store/request/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/requests"
+  to = "/store/requests/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/guide"
+  to = "/store/guide/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/about"
+  to = "/store/about/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/privacy"
+  to = "/store/privacy/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/work/p"
+  to = "/store/work/p/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/banner"
+  to = "/store/services/banner/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/booklet"
+  to = "/store/services/booklet/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/booth-graphic"
+  to = "/store/services/booth-graphic/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/booth-operation"
+  to = "/store/services/booth-operation/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/card-news"
+  to = "/store/services/card-news/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/event-agency"
+  to = "/store/services/event-agency/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/leaflet"
+  to = "/store/services/leaflet/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/photo-wall"
+  to = "/store/services/photo-wall/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/poster"
+  to = "/store/services/poster/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/services/ppt"
+  to = "/store/services/ppt/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/q/*"
+  to = "/store/requests/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/assets/*"
+  to = "/store/assets/:splat"
+  status = 200
+  force = false
+[[redirects]]
+  from = "/media/*"
+  to = "https://aiarnrhftmuffmcninyl.supabase.co/storage/v1/object/public/site-cases/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/media-r/*"
+  to = "https://aiarnrhftmuffmcninyl.supabase.co/storage/v1/render/image/public/site-cases/:splat"
+  status = 200
+  force = true
+[[headers]]
+  for = "/q/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+# <<< store-routes

@@ -26,15 +26,25 @@ function kstParts(date: Date) {
 
 function build(prefix: string, now: Date): string {
   const { date, time } = kstParts(now);
-  return `${prefix}-${date}-${time}`;
+  // 같은 초에 두 건이 들어와도 겹치지 않게 난수 2자리를 붙인다(견적 링크가 접수번호로 묶이므로 중복이면 안 된다)
+  const tail = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+  return `${prefix}-${date}-${time}${tail}`;
 }
 
-/** 문의 접수번호 (예: IQ-20261014-143052) */
+/** 새 접수번호의 앞부분: 한국 시간 기준 연월일 6자리 (예: 261113) */
+export function dailyNumberPrefix(now: Date = new Date()): string {
+  return kstParts(now).date.slice(2);
+}
+
+/** 새 접수번호 모양: 날짜 6자리-그날 순번 (예: 261113-03). 견적·문의가 순번을 같이 쓴다. */
+export const DAILY_NUMBER_PATTERN = /^\d{6}-(\d{2,4})$/;
+
+/** 문의 접수번호 (예: IQ-20261014-14305207) */
 export function createInquiryNumber(now: Date = new Date()): string {
   return build(PREFIX_INQUIRY, now);
 }
 
-/** 견적 접수번호 (예: QT-20261014-143052) */
+/** 견적 접수번호 (예: QT-20261014-14305207) */
 export function createQuoteNumber(now: Date = new Date()): string {
   return build(PREFIX_QUOTE, now);
 }

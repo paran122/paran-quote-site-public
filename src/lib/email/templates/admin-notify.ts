@@ -1,14 +1,50 @@
 import type { QuoteEmailData, CartItemForEmail, EmailAttachment } from "./types";
 import { parseReferralFromMemo } from "../../referralSources";
+import { escapeHtml } from "./layout";
+
+/** 고객이 입력한 값은 모두 글자 그대로 보이게 바꾼 사본을 만든다(메일에 태그·링크가 끼어들지 못하게) */
+function escapeData(data: QuoteEmailData): QuoteEmailData {
+  const e = (value: string | undefined) => (value === undefined ? value : escapeHtml(value));
+  return {
+    ...data,
+    quoteNumber: escapeHtml(data.quoteNumber),
+    contactName: escapeHtml(data.contactName),
+    organization: escapeHtml(data.organization),
+    phone: escapeHtml(data.phone),
+    email: escapeHtml(data.email),
+    department: e(data.department),
+    eventName: escapeHtml(data.eventName),
+    eventDate: escapeHtml(data.eventDate),
+    eventVenue: e(data.eventVenue),
+    eventType: e(data.eventType),
+    attendees: e(data.attendees),
+    memo: e(data.memo),
+    cartItems: data.cartItems.map((item) => ({
+      ...item,
+      name: escapeHtml(item.name),
+      unit: e(item.unit),
+    })),
+    attachments: data.attachments?.map((file) => ({
+      ...file,
+      name: escapeHtml(file.name),
+      url: escapeHtml(file.url),
+    })),
+    linkUrl: data.linkUrl ? escapeHtml(data.linkUrl) : data.linkUrl,
+    adminUrl: data.adminUrl ? escapeHtml(data.adminUrl) : data.adminUrl,
+  };
+}
+
+/** 메일 맨 위의 바로가기: 관리자 화면에서 열기 / 고객이 보는 견적 화면 */
+function shortcutBlock(data: QuoteEmailData): string {
+  if (!data.adminUrl && !data.linkUrl) return "";
+  const button = (href: string, label: string, primary: boolean) =>
+    `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;font-size:13px;font-weight:700;text-decoration:none;border-radius:6px;${primary ? "background:#1d4ed8;color:#fff" : "background:#eff6ff;color:#1d4ed8"}">${label}</a>`;
+  return `<div style="margin:0 0 20px">${data.adminUrl ? button(data.adminUrl, "관리자에서 열기", true) : ""}${data.linkUrl ? button(data.linkUrl, "고객 견적 화면", false) : ""}</div>`;
+}
 
 function formatKRW(amount: number): string {
-  if (amount >= 10000) {
-    const eok = Math.floor(amount / 10000);
-    const man = amount % 10000;
-    if (man === 0) return `${eok}억원`;
-    return `${eok}억 ${man.toLocaleString("ko-KR")}만원`;
-  }
-  return `${amount.toLocaleString("ko-KR")}만원`;
+  // 2026-11-22 금액은 '610,000원' 꼴 하나로 적는다(값은 만 원 단위로 들어온다)
+  return `${Math.round(amount * 10000).toLocaleString("ko-KR")}원`;
 }
 
 function formatFileSize(bytes: number): string {
@@ -105,7 +141,8 @@ export function adminNotifySubject(data: QuoteEmailData): string {
   return `[${label}]-${name}`;
 }
 
-export function adminNotifyHtml(data: QuoteEmailData): string {
+export function adminNotifyHtml(raw: QuoteEmailData): string {
+  const data = escapeData(raw);
   const { referral, body: memoBody } = parseReferralFromMemo(data.memo);
   const referralBlock = referral
     ? `
@@ -129,6 +166,7 @@ export function adminNotifyHtml(data: QuoteEmailData): string {
           <p style="margin:8px 0 0;color:#bfdbfe;font-size:14px">${data.quoteNumber}</p>
         </td></tr>
         <tr><td style="padding:28px 32px">
+          ${shortcutBlock(data)}
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr>
               <td style="padding:8px 0;font-size:13px;color:#94a3b8;width:100px">이름</td>
@@ -155,7 +193,7 @@ export function adminNotifyHtml(data: QuoteEmailData): string {
           ${data.attachments ? buildAttachmentSection(data.attachments) : ""}
         </td></tr>
         <tr><td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #e2e8f0">
-          <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">파란컴퍼니 / 02-6342-2800 / info@parancompany.co.kr</p>
+          <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">파란컴퍼니 / 02-6342-2800 / cs@parancompany.co.kr</p>
         </td></tr>
       </table>
     </td></tr>
@@ -178,6 +216,7 @@ export function adminNotifyHtml(data: QuoteEmailData): string {
           <p style="margin:8px 0 0;color:#bfdbfe;font-size:14px">${data.quoteNumber}</p>
         </td></tr>
         <tr><td style="padding:28px 32px">
+          ${shortcutBlock(data)}
           <h2 style="margin:0 0 16px;font-size:15px;color:#1d4ed8;font-weight:700">담당자 정보</h2>
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr>
@@ -243,7 +282,7 @@ export function adminNotifyHtml(data: QuoteEmailData): string {
           ${data.attachments ? buildAttachmentSection(data.attachments) : ""}
         </td></tr>
         <tr><td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #e2e8f0">
-          <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">파란컴퍼니 / 02-6342-2800 / info@parancompany.co.kr</p>
+          <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">파란컴퍼니 / 02-6342-2800 / cs@parancompany.co.kr</p>
         </td></tr>
       </table>
     </td></tr>
