@@ -15,7 +15,7 @@ function sides(t,def=''){const s=String(t||'').normalize('NFKC').replace(/(\d),(
 function meters(t,long=false){const a=sides(t);return a.length?(long?Math.max(...a):a[0]):0}
 function pagesOf(t){return Math.ceil(num(t)-1e-9)}
 // 금액 내역 한 줄: '디자인 55만 원 + 인쇄 5만 600원 + 택배 4,000원' / 홍보부스 운영은 '운영 2명 × 1일 55만 원 + …'
-function basisText(p,e){const q=p.quote,head=e.crew?`운영 ${e.crew.n}명 × ${e.crew.days}일 ${man(e.dU)}`:`디자인 ${man(e.dU)}`;return head+(e.make?` + ${q.install?'제작':e.part||'제작'} ${man(e.mU-(e.inst||0))}`:'')+(e.inst?` + ${q.install.label} ${man(e.inst)}`:'')+(e.ship?` + 택배 ${man(e.ship)}`:e.make&&q.parcel?' + 퀵 배송 실비':'')}
+function basisText(p,e){const q=p.quote,head=e.crew?`운영 ${e.crew.n}명 × ${e.crew.days}일 ${man(e.dU)}`:`디자인 ${man(e.dU)}`;return head+(e.make?` + ${q.install?'제작':e.part||'제작'} ${man(e.mU-(e.inst||0))}`:'')+(e.inst?` + ${e.instName||q.install.label} ${man(e.inst)}`:'')+(e.ship?` + 택배 ${man(e.ship)}`:e.make&&q.parcel?' + 퀵 배송 실비':'')}
 // 인쇄 수량은 묶음 단위(포스터 10장, 리플렛 100부 등). 단위에 안 맞는 수는 위로 맞춤: 11장 → 20장
 function snapQty(q,n){const P=q&&q.print;if(!P||!(n>P.base))return P?Math.max(P.base,n):n;return P.base+Math.ceil((n-P.base)/P.step-1e-9)*P.step}
 // 직접 입력한 사양이 계산할 수 없는 값이면 안내 문구를 돌려줌('' = 문제 없음). 화면과 서버가 같이 씀. hid(key): 그 칸이 숨겨져 있는지
@@ -44,9 +44,9 @@ function estimateBase(p,v,count=1,qty=1,raw=false){const q=p.quote,pr=p.prices;i
  const pi=q.panel?panelInfo(q,v):null;if(pi&&(!pi.div||!pi.W||pi.over||(make&&!pi.sheet)))return null;
  // raw=true: 공급가(견적서용, 부가세 별도) / false: 사이트 표시가(부가세 포함)
  const own=x=>raw?x.own_s:x.own,ex_=x=>(raw?x.own_extra_s:x.own_extra)||0,B=raw&&q.banner_s?q.banner_s:q.banner;let dU=own(d),mU=make?own(s):0,mX=make?ex_(s):0,crew=null;
- if(B){const x=v.kind==='X배너';dU=x?B.x.design:B.h.design;if(make){const g=v.kind==='대형 현수막'&&B.big;if(x)mU=B.x.make+(v.stand==='실내 거치대'?B.x.stand:0);else if(g){/* 폭 3m 통천: 두 변이 모두 폭 이내면 짧은 변이 길이, 아니면 긴 변 */const a=sides(v.bigSize),hi=a.length?Math.max(...a):g.tiers[0][0],L=a.length>1&&hi<=g.width+1e-9?Math.min(...a):hi,t=g.tiers,k=t.find(y=>L<=y[0]+1e-9),z=t[t.length-1];mU=k?k[1]:z[1]+Math.ceil((L-z[0])*2-1e-9)*g.overHalf}else mU=Math.ceil((meters(v.size,true)||1)-1e-9)*B.h.perM;mU*=qty}}
+ if(B){const x=v.kind==='X배너';dU=x?B.x.design:B.h.design;if(make){const g=v.kind==='대형 현수막'&&B.big;if(x)mU=B.x.make+(v.stand==='실내 거치대'?B.x.stand:0);else if(g){/* 폭 3m 통천: 두 변이 모두 폭 이내면 짧은 변이 길이, 아니면 긴 변 */const a=sides(v.bigSize);/* 2026-12-03 두 변이 모두 출력 폭을 넘으면 한 장으로 못 뽑음 = 상담 후 확정(전에는 4m × 5m 가 3m × 5m 금액으로 나왔다) */if(a.length>1&&Math.min(...a)>g.width+1e-9)return null;const hi=a.length?Math.max(...a):g.tiers[0][0],L=a.length>1&&hi<=g.width+1e-9?Math.min(...a):hi,t=g.tiers,k=t.find(y=>L<=y[0]+1e-9),z=t[t.length-1];mU=k?k[1]:z[1]+Math.ceil((L-z[0])*2-1e-9)*g.overHalf}else mU=Math.ceil((meters(v.size,true)||1)-1e-9)*B.h.perM;mU*=qty}}
  else if(q.crew){/* 홍보부스 운영: 인원 × 일수 × 1명·1일 단가(첫 범위의 추가 단가). 부스 디자인은 벽면 기준 길이 초과분만 더함 */const c=q.crew;crew={n:Math.max(c.min||1,pagesOf(v[c.people])||c.min||1),days:Math.max(1,pagesOf(v[c.days])||1)};dU=ex_(d)*crew.n*crew.days;if(make){const ex=Math.max(0,Math.ceil(meters(v[c.wall.opt],true)-c.wall.base-1e-9));mU=own(s)+ex*ex_(s)}}
- else{if(q.len){const ex=Math.max(0,Math.ceil(meters(v[q.len.opt],true)-q.len.base-1e-9));dU+=ex*ex_(d);if(make)mU+=ex*ex_(s)}
+ else{if(q.len){/* 2026-12-03 제작 단가는 기준 높이(q.len.h)까지. 더 높게 직접 입력하면 상담 후 확정(전에는 4m × 3m 도 2.4m 금액이었다) */if(make&&q.len.h){const a=sides(v[q.len.opt]);if(a.length>1&&Math.min(...a)>q.len.h+1e-9)return null}const ex=Math.max(0,Math.ceil(meters(v[q.len.opt],true)-q.len.base-1e-9));dU+=ex*ex_(d);if(make)mU+=ex*ex_(s)}
   if(q.pages){const ex=Math.max(0,pagesOf(v[q.pages.opt])-q.pages.base);dU+=ex*ex_(d)}
   if(pi)dU=Math.round(dU*pi.u/2/1000)*1000; /* 기준 금액은 펼친 A4(= A5 두 면) */
   else if(q.scale){const k=Object.keys(q.scale.map).find(k=>String(v[q.scale.opt]||'').startsWith(k));dU*=k?q.scale.map[k]:1}
@@ -54,8 +54,8 @@ function estimateBase(p,v,count=1,qty=1,raw=false){const q=p.quote,pr=p.prices;i
   if(make)for(const a of q.adj||[])if(String(v[a.opt]||'').startsWith(a.val)){mU+=raw?a.own_s:a.own;mX+=raw?a.ex_s:a.ex}
   if(make&&q.print){mU+=Math.max(0,Math.ceil((qty-q.print.base)/q.print.step))*mX}}
  const ship=make&&q.parcel&&v.delivery!=='퀵 배송'?q.parcel:0;
- const iz=make&&q.install&&!(q.install.not||[]).includes(v.scope)?q.install.map[v[q.install.opt]]:null,inst=iz?(raw?iz.fee_s:iz.fee):0;mU+=inst;
- const n=q.count?count:1;return {total:(dU+mU)*n+ship,dU,mU,inst,n,make,part:s.part,ship,quick:make&&q.parcel&&!ship,crew}}
+ const iz=make&&q.install&&!(q.install.not||[]).includes(v.scope)?q.install.map[v[q.install.opt]]:null,inst=iz?(raw?iz.fee_s:iz.fee):0,instName=iz&&iz.name||'';mU+=inst;
+ const n=q.count?count:1;return {total:(dU+mU)*n+ship,dU,mU,inst,instName,n,make,part:s.part,ship,quick:make&&q.parcel&&!ship,crew}}
 // 2026-11-12 화면 표시가도 견적서와 같은 식으로: 공급가 × 1.1 + 배송비. 예전엔 천 원 단위로 반올림한 표시가를 써서 품목 금액과 합계가 몇백 원 달랐음
 function estimate(p,v,count=1,qty=1,raw=false){const e=estimateBase(p,v,count,qty,true);if(!e||raw)return e;const sub=Math.round(e.dU+e.mU)*e.n;return {...e,dU:e.dU*1.1,mU:e.mU*1.1,inst:(e.inst||0)*1.1,total:sub+Math.trunc(sub*0.1)+e.ship}}
 /* 견적 합계(회사 견적서 규칙 v2.5 디자인 트랙): 공급가 합 → 부가세 TRUNC 10% → 배송비 실비(부가세 없음) → 합계(절사 없음, 2026-11-12) */
