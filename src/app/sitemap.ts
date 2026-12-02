@@ -74,7 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 정적 페이지: 마지막 코드 수정 기준 고정 날짜
   const GUIDE_UPDATED = new Date("2026-06-14"); // og:image 메타 보강 (FAQ·가이드 공유 썸네일)
   const SERVICES_UPDATED = new Date("2026-07-28"); // 수행사례 갤러리 → 포트폴리오 상세 내부링크 25개 연결
-  const COMPANY_UPDATED = new Date("2026-06-14"); // og:image 메타 보강 (회사소개 공유 썸네일)
   const POLICY_UPDATED = new Date("2026-03-10");
 
   // 서비스 사이트(장바구니형) 주소: 소개와 서비스 상세. 목록은 store-routes.json(서비스 사이트 생성기가 씀)
@@ -104,12 +103,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: latestBlogDate ?? homepageDate,
       changeFrequency: "weekly",
       priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/faq`,
-      lastModified: GUIDE_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.6,
     },
     {
       url: `${siteUrl}/guide`,
@@ -206,12 +199,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: SERVICES_UPDATED,
       changeFrequency: "monthly",
       priority: 0.6,
-    },
-    {
-      url: `${siteUrl}/company`,
-      lastModified: COMPANY_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.7,
     },
     {
       url: `${siteUrl}/authors/kim-mikyung`,
