@@ -75,13 +75,3 @@ export function notifyStaffAccepted(data: StaffNotice & { acceptedBy: string; at
     ]
   );
 }
-
-/** 고객이 견적 링크를 처음 열어 봤다 */
-export function notifyStaffFirstView(data: StaffNotice): Promise<boolean> {
-  return send(
-    data,
-    `[견적 열람] ${data.organization} · ${data.eventName} (${data.quoteNumber})`,
-    "고객이 견적을 처음 열어 봤습니다",
-    []
-  );
-}
