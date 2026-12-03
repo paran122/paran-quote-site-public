@@ -24,6 +24,7 @@ export interface StandardItem {
 
 interface CatalogOption {
   key: string;
+  label?: string;
   values?: string[];
 }
 interface CatalogProduct {
@@ -31,7 +32,7 @@ interface CatalogProduct {
   name: string;
   options?: CatalogOption[];
   prices?: Record<string, { addon?: boolean }>;
-  quote?: { print?: { base?: number } } | null;
+  quote?: { print?: { base?: number; unit?: string }; pages?: { opt?: string } } | null;
 }
 
 let cache: StandardItem[] | null = null;
@@ -59,19 +60,44 @@ export function standardItems(): StandardItem[] {
         });
         const item = result.items[0];
         if (!item?.estimate) continue;
+        // 수량 칸에는 실제 수량을 넣는다: 인쇄·제작은 인쇄 수량(100부), 장수로 세는 것은 장수(10장).
+        // 단가가 원 단위로 나누어떨어지지 않으면 1식으로 둔다.
+        const supply: number = item.estimate.supply;
+        const parts: string[] = (item.summary ?? "").split(" · ");
+        let count = 1;
+        let unit = "식";
+        let drop = "";
+        if (price.addon && p.quote.print?.base && p.quote.print.unit) {
+          count = p.quote.print.base;
+          unit = p.quote.print.unit;
+        } else if (p.quote.pages?.opt) {
+          const option = p.options?.find((o) => o.key === p.quote?.pages?.opt);
+          const m = /^(\d+)\s*(\D+)$/.exec(String(item.options?.[option?.key ?? ""] ?? ""));
+          if (m && option?.label) {
+            count = Number(m[1]);
+            unit = m[2].trim();
+            drop = `${option.label}: `;
+          }
+        }
+        if (count < 1 || supply % count !== 0) {
+          count = 1;
+          unit = "식";
+          drop = "";
+        }
+        const counted = count > 1 || unit !== "식";
         out.push({
           key: `${p.id}:${scope}`,
           name: scopes.length > 1 ? `${p.name} · ${scope}` : p.name,
-          // 범위는 이름에 이미 있으니 내용에서는 빼고, 기본 수량(예: 인쇄 수량 100부)을 뒤에 붙인다
+          // 범위는 이름에, 수량은 수량 칸에 있으니 내용에서는 뺀다
           detail: [
-            (item.summary ?? "").split(" · ").filter((part: string) => !/^(의뢰|작업) 범위: /.test(part)).join(" · "),
-            item.counts && item.counts !== "기본 구성" && !(item.summary ?? "").includes(item.counts) ? item.counts : "",
+            parts.filter((part) => !/^(의뢰|작업) 범위: /.test(part) && !(drop && part.startsWith(drop))).join(" · "),
+            !counted && item.counts && item.counts !== "기본 구성" && !(item.summary ?? "").includes(item.counts) ? item.counts : "",
           ]
             .filter(Boolean)
             .join(" · "),
-          qty: 1,
-          unit: "식",
-          unitPrice: item.estimate.supply,
+          qty: count,
+          unit,
+          unitPrice: supply / count,
           ship: item.estimate.ship,
           group: p.name,
         });
