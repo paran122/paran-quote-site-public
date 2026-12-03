@@ -64,7 +64,7 @@ export function standardItems(): StandardItem[] {
           name: scopes.length > 1 ? `${p.name} · ${scope}` : p.name,
           // 범위는 이름에 이미 있으니 내용에서는 빼고, 기본 수량(예: 인쇄 수량 100부)을 뒤에 붙인다
           detail: [
-            (item.summary ?? "").split(" · ").filter((part) => !/^(의뢰|작업) 범위: /.test(part)).join(" · "),
+            (item.summary ?? "").split(" · ").filter((part: string) => !/^(의뢰|작업) 범위: /.test(part)).join(" · "),
             item.counts && item.counts !== "기본 구성" && !(item.summary ?? "").includes(item.counts) ? item.counts : "",
           ]
             .filter(Boolean)
