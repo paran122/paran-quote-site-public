@@ -28,6 +28,8 @@ function bearerToken(request: Request): string | null {
   return match ? match[1] : null;
 }
 
+const QUOTE_PAGE = "site-quotes.html";
+
 async function isIntranetAdmin(token: string): Promise<boolean> {
   if (!supabase || !supabaseAdmin) return false;
   try {
@@ -37,18 +39,20 @@ async function isIntranetAdmin(token: string): Promise<boolean> {
     const { data: rows, error: profileError } = await supabaseAdmin
       .schema("public")
       .from("profiles")
-      .select("role, is_active")
+      .select("role, is_active, extra_pages")
       .eq("id", userId)
       .limit(1);
     if (profileError) return false;
-    const profile = (rows?.[0] ?? null) as { role?: string; is_active?: boolean | null } | null;
-    return !!profile && profile.role === "admin" && profile.is_active !== false;
+    const profile = (rows?.[0] ?? null) as { role?: string; is_active?: boolean | null; extra_pages?: string[] | null } | null;
+    if (!profile || profile.is_active === false) return false;
+    // 총괄관리자, 또는 인트라넷 계정 관리에서 '견적 관리'를 추가 메뉴로 받은 사람
+    return profile.role === "admin" || (Array.isArray(profile.extra_pages) && profile.extra_pages.includes(QUOTE_PAGE));
   } catch {
     return false;
   }
 }
 
-/** 사이트 관리자 쿠키이거나, 인트라넷 총괄관리자의 로그인 토큰이면 통과 */
+/** 사이트 관리자 쿠키이거나, 인트라넷 총괄관리자(또는 견적 관리를 받은 직원)의 로그인 토큰이면 통과 */
 export async function isQuoteAdminRequest(request: Request): Promise<boolean> {
   const token = bearerToken(request);
   if (token) return isIntranetAdmin(token);
