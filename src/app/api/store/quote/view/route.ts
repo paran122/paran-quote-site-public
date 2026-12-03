@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { quoteLinkUrl, siteUrlFromRequest, verifyQuoteLinkKey } from "@/lib/quote/link";
+import { verifyQuoteLinkKey } from "@/lib/quote/link";
 import { toPublicQuote, type QuoteRow } from "@/lib/quote/view";
 import { isBotAgent, recordQuoteView } from "@/lib/quote/viewed";
 import { decide, loadAccepted } from "@/lib/quote/accepted";
-import { notifyStaffFirstView } from "@/lib/quote/notify-staff";
 
 // 견적 바로보기 링크(/q/<키>)가 부르는 조회.
 // 키의 서명이 맞을 때만 그 접수 한 건을, 연락처를 뺀 내용으로 돌려준다.
@@ -85,19 +84,8 @@ export async function POST(request: Request) {
   // 고객이 열어 본 기록(내부용). 직원이 인트라넷에서 여는 것(staff)과 로봇은 세지 않는다.
   const staff = (body as { staff?: unknown } | null)?.staff === true;
   if (!staff && !isBotAgent(request.headers.get("user-agent"))) {
-    const first = await recordQuoteView(row.id, quote.rev);
-    // 처음 열어 본 때에만 담당자에게 알린다(실패해도 화면은 그대로)
-    if (first) {
-      await notifyStaffFirstView({
-        eventName: row.event_name,
-        quoteNumber: row.quote_number,
-        organization: row.organization,
-        contactName: row.contact_name,
-        rev: quote.rev,
-        total: quote.totals?.total ?? null,
-        linkUrl: quoteLinkUrl(siteUrlFromRequest(request), row.quote_number),
-      });
-    }
+    // 열람은 기록만 한다. 담당자 메일은 보내지 않고 인트라넷 견적 화면에서 확인한다(2026-12-03).
+    await recordQuoteView(row.id, quote.rev);
   }
 
   return NextResponse.json(
