@@ -131,7 +131,8 @@ export async function middleware(request: NextRequest) {
     // 로그인 토큰(Authorization: Bearer)이 붙은 요청은 여기서 막지 않고 넘기며,
     // 토큰이 진짜인지·총괄관리자인지는 각 API가 직접 확인한다(src/lib/intranet-auth.ts).
     if (
-      pathname.startsWith("/api/admin/quotes") &&
+      // quote-items: 견적 표의 표준 품목 목록(GET 만)
+      (pathname.startsWith("/api/admin/quotes") || pathname === "/api/admin/quote-items") &&
       (request.method === "OPTIONS" ||
         ((request.method === "GET" ||
           request.method === "PATCH" ||
