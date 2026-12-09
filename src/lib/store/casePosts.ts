@@ -291,6 +291,18 @@ export function renderPostHtml(post: CasePost) {
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
+/** 일정 칸 → 시작·끝 날짜(ISO). '2026.11.06–07' · '2026.11.05' · '2026.11.30~12.02' · '2026.12.30 - 2027.01.02'. 못 읽으면 null */
+export function postEventDates(date?: string | null): { start: string; end: string } | null {
+  const s = oneLine(date);
+  const m = s.match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})(?:\s*[–~\-]\s*(?:(\d{4})[.-])?(?:(\d{1,2})[.-])?(\d{1,2}))?/);
+  if (!m) return null;
+  const p2 = (x: string) => x.padStart(2, "0");
+  const start = `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+  if (!m[6]) return { start, end: start };
+  const end = `${m[4] || m[1]}-${p2(m[5] || m[2])}-${p2(m[6])}`;
+  return { start, end: end >= start ? end : start };
+}
+
 /** 구조화 데이터(JSON-LD): 글(Article) + 사진(ImageObject) + 위치(BreadcrumbList) + 자주 묻는 질문(FAQPage). 회사(Organization)는 틀 머리에 있음 */
 export function postJsonLd(post: CasePost) {
   const url = urlOf(post);
@@ -314,6 +326,26 @@ export function postJsonLd(post: CasePost) {
     .join(" ");
   const services = postServiceIds(post);
   const faqs = postFaqs(post);
+  // 장소(Place)·행사(Event): 「장소 이름 + 행사」 검색과 AI 답변이 이 글을 그 장소의 사례로 묶게
+  const venue = oneLine(post.venue);
+  // 주소 칸이 없어 나라만 적는다(Event 의 location.address 필수값)
+  const place = venue ? { "@type": "Place", "@id": `${url}#place`, name: venue, address: { "@type": "PostalAddress", addressCountry: "KR" } } : null;
+  const when = postEventDates(post.date);
+  const event =
+    place && when
+      ? {
+          "@type": "Event",
+          "@id": `${url}#event`,
+          name: post.title.slice(0, 110),
+          startDate: when.start,
+          endDate: when.end,
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          location: { "@id": `${url}#place` },
+          ...(post.client ? { organizer: { "@type": "Organization", name: post.client } } : {}),
+          contributor: { "@id": ORG_ID },
+          ...(images[0] ? { image: images[0].contentUrl } : {}),
+        }
+      : null;
   const graph: Record<string, unknown>[] = [
     {
       "@type": "Article",
@@ -333,8 +365,12 @@ export function postJsonLd(post: CasePost) {
         ? { about: services.map((id) => ({ "@type": "Service", name: serviceName(id), provider: { "@id": ORG_ID }, ...(LIVE_SERVICES.has(id) ? { url: `${SITE_URL}/services/${id}` } : {}) })) }
         : {}),
       ...(post.client ? { sourceOrganization: { "@type": "Organization", name: post.client } } : {}),
+      ...(place ? { contentLocation: { "@id": `${url}#place` } } : {}),
+      ...(event ? { mentions: { "@id": `${url}#event` } } : {}),
       isPartOf: { "@type": "CollectionPage", name: "파란컴퍼니 진행 사례", url: `${SITE_URL}/work` },
     },
+    ...(place ? [place] : []),
+    ...(event ? [event] : []),
     {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -438,12 +474,11 @@ export function fillTemplate(tpl: string, post: CasePost | null, opts: { preview
   if (post.published) html = setMeta(html, "property", "article:published_time", post.published);
   if (post.updated) html = setMeta(html, "property", "article:modified_time", post.updated);
   if (opts.preview) {
-    // 미리보기는 검색에 나오지 않게, 구조화 데이터도 넣지 않음
+    // 미리보기는 검색에 나오지 않게(noindex). 구조화 데이터는 게시 전 점검용으로 같이 넣는다
     html = html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex,nofollow">');
     html = html.replace(/<title>/, "<title>[미리보기] ");
-  } else {
-    html = html.replace("</head>", `<script type="application/ld+json">${postJsonLd(post)}</script></head>`);
   }
+  html = html.replace("</head>", `<script type="application/ld+json">${postJsonLd(post)}</script></head>`);
   // 견적 칸을 그리는 화면 스크립트용 데이터(다시 불러오지 않게, 미리보기 초안도 그릴 수 있게)
   const data = JSON.stringify({ slug: post.slug, quote: post.quote || [], overview: post.overview || [], show_price: !!post.show_price }).replace(/</g, "\\u003c");
   const bar = opts.preview
