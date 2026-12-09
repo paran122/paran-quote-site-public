@@ -24,6 +24,10 @@ export type CasePost = {
   client: string;
   date: string;
   venue: string;
+  /** 장소 도로명 주소 (인트라넷 장소 주소 칸) */
+  venue_address?: string;
+  /** 구글 지도 링크 (https) */
+  venue_map?: string;
   summary: string;
   cover: string | null;
   cover_alt?: string | null;
@@ -224,7 +228,7 @@ export function renderPostHtml(post: CasePost) {
     [
       ["발주", esc(post.client)],
       ["일정", esc(post.date)],
-      ["장소", esc(post.venue)],
+      ["장소", venueHtml(post)],
       ["맡은 일", serviceLinks],
     ] as [string, string][]
   ).filter((x) => x[1]);
@@ -291,6 +295,36 @@ export function renderPostHtml(post: CasePost) {
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
+/** 지도 링크(https 만) */
+export const venueMap = (post: CasePost) => {
+  const m = oneLine(post.venue_map);
+  return /^https:\/\//.test(m) ? m : "";
+};
+/** 구글 지도 주소 속 좌표('@37.5,127.0' · '!3d37.5!4d127.0' · 'q=37.5,127.0'). 짧은 공유 주소엔 없음 */
+export function mapGeo(url: string): { lat: number; lng: number } | null {
+  const m = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+/** 도로명 주소 → PostalAddress. '충북 증평군 도안면 원명로 70' → 시·도 / 시·군·구 / 나머지 */
+export function postalAddress(addr?: string | null) {
+  const a = oneLine(addr);
+  const base = { "@type": "PostalAddress", addressCountry: "KR" };
+  if (!a) return base;
+  const t = a.split(" ");
+  return t.length >= 3 && /(시|도|특별시|광역시|특별자치시|특별자치도|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)$/.test(t[0])
+    ? { ...base, addressRegion: t[0], addressLocality: t[1], streetAddress: t.slice(2).join(" ") }
+    : { ...base, streetAddress: a };
+}
+/** 글 머리 「장소」 칸: 장소 이름 · 주소 · 지도 링크 */
+function venueHtml(post: CasePost) {
+  const v = oneLine(post.venue);
+  if (!v) return "";
+  const a = oneLine(post.venue_address), m = venueMap(post);
+  return `${esc(v)}${a ? `<br><span class="case-venue-addr">${esc(a)}</span>` : ""}${m ? ` <a class="text-link" href="${esc(m)}" target="_blank" rel="noopener">지도</a>` : ""}`;
+}
+
 /** 일정 칸 → 시작·끝 날짜(ISO). '2026.11.06–07' · '2026.11.05' · '2026.11.30~12.02' · '2026.12.30 - 2027.01.02'. 못 읽으면 null */
 export function postEventDates(date?: string | null): { start: string; end: string } | null {
   const s = oneLine(date);
@@ -328,8 +362,18 @@ export function postJsonLd(post: CasePost) {
   const faqs = postFaqs(post);
   // 장소(Place)·행사(Event): 「장소 이름 + 행사」 검색과 AI 답변이 이 글을 그 장소의 사례로 묶게
   const venue = oneLine(post.venue);
-  // 주소 칸이 없어 나라만 적는다(Event 의 location.address 필수값)
-  const place = venue ? { "@type": "Place", "@id": `${url}#place`, name: venue, address: { "@type": "PostalAddress", addressCountry: "KR" } } : null;
+  const map = venueMap(post);
+  const geo = map ? mapGeo(map) : null;
+  const place = venue
+    ? {
+        "@type": "Place",
+        "@id": `${url}#place`,
+        name: venue,
+        address: postalAddress(post.venue_address),
+        ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
+        ...(map ? { hasMap: map } : {}),
+      }
+    : null;
   const when = postEventDates(post.date);
   const event =
     place && when
@@ -399,7 +443,8 @@ export function postMarkdown(post: CasePost) {
   const facts = [
     ["발주", post.client],
     ["일정", post.date],
-    ["장소", post.venue],
+    ["장소", [oneLine(post.venue), oneLine(post.venue_address)].filter(Boolean).join(" — ")],
+    ["지도", venueMap(post)],
     ["맡은 일", postServices(post).join(", ")],
     ["게시", ymd(post.published)],
     ["수정", ymd(post.updated) > ymd(post.published) ? ymd(post.updated) : ""],
