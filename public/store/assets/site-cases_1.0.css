@@ -15,7 +15,7 @@
 .case-facts dd a.case-venue-map{padding:13px 0;margin:-13px 0;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 .case-venue-map svg{width:12px;height:12px;margin-left:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .case-venue-addr{flex:0 1 auto;min-width:0}
-@media (min-width:761px){.post-head h1 span{display:inline-block}}
+.post-head h1 span{display:inline-block;max-width:100%}
 .case-hero{margin-top:32px}
 .case-hero img{display:block;width:auto;max-width:100%;height:auto;max-height:80vh;margin:0 auto;object-fit:contain;border-radius:var(--radius)}
 
@@ -80,7 +80,7 @@
 
 /* 글 머리: 게시·수정일 */
 .paran-content .post-head .post-dates{display:flex;flex-wrap:wrap;justify-content:flex-end;margin:0 0 0 auto;font-size:13px;line-height:1.6;color:var(--muted)}
-.post-dates span+span::before{content:"·";margin:0 8px}
+.post-dates span+span{margin-left:12px}
 .post-ov-svc td a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .case-facts dd a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
@@ -175,7 +175,7 @@
 @media (max-width:1099px){
  .case-bar{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(20 20 30 / 8%);transition:transform .25s cubic-bezier(.2,.7,.3,1)}
  .case-bar.is-off{transform:translateY(110%);visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),visibility 0s .25s}
- .case-bar span{display:grid;flex:1;min-width:0}
+ .case-bar-see{display:grid;flex:1;min-width:0;min-height:44px;align-content:center;color:inherit;text-decoration:none}
  .case-bar b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .case-bar small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .case-bar .button{flex:none;min-height:44px}
@@ -231,3 +231,139 @@
 .case-hero[style*="--ar"] img{aspect-ratio:var(--ar);width:min(100%,calc(80vh * var(--ar)));height:auto;max-height:none}
 /* 2026-11-20 서버가 미리 보낸 빈 견적 구성 칸: 자리만 잡고 보이지 않게 */
 .case-rail[data-rail-empty]{visibility:hidden;min-height:260px}
+/* 2026-12-10 화면 검사: 구성이 많아도 담기 버튼이 화면 안에 남게 목록만 스크롤, 본문 글줄 720px, 사진 4장은 2×2 */
+@media (min-width:1100px){
+ .case-rail{max-height:calc(100vh - 168px);grid-template-rows:auto minmax(0,1fr)}
+ .case-rail ul{overflow-y:auto;align-content:start;scrollbar-width:thin;padding-right:6px;margin-right:-6px}
+ .case-rail li:last-child{border-bottom:0}
+ .case-rail .button{margin-top:4px}
+ .post-layout .post-body>p,.post-layout .post-faq-item p{max-width:720px}
+}
+.post-photos.n3:has(>a:nth-of-type(4)):not(:has(>a:nth-of-type(5))){grid-template-columns:1fr 1fr}
+/* 2026-12-10 화면 검사 2회차: 차례 한 줄, 상자 목록 끝 흐림, 휴대폰 막대 '구성 보기', 사진 설명 왼쪽·확대 표시, 글 끝 견적 칸 폭 */
+.post-overview:has(+.post-toc){margin-bottom:0}
+.post-toc{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;margin:0 0 2.4em;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.post-toc b{font-weight:600;color:var(--muted)}
+.post-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:0;min-width:0}
+.paran-content .post-toc a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;word-break:keep-all}
+.paran-content .post-toc a:hover{text-decoration-color:var(--ink)}
+.post-body h2[id],.case-quote h2[id]{scroll-margin-top:96px}
+.case-rail ul.is-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}
+.case-rail ul:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.case-bar-see em{display:none}
+@media (max-width:1099px){
+ .case-bar-see small{display:none}
+ .case-bar-see em{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+ .case-bar-see em svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
+.post-photos figcaption{margin-top:6px;text-align:left;line-height:1.55;word-break:keep-all}
+.post-photos a{position:relative}
+.post-photos a::after{content:"";position:absolute;right:10px;bottom:10px;width:28px;height:28px;border-radius:50%;background:rgb(255 255 255 / 92%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315141a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5M11 8v6M8 11h6'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 1px 4px rgb(0 0 0 / 18%);pointer-events:none}
+@media (min-width:1100px){[data-case-quote] .case-quote{width:min(1144px,calc(100% - 64px))}}
+/* 2026-12-10 화면 검사 3회차: 옆 칸 줄 줄이기, 글 끝 칸 버튼 따라붙기, 휴대폰 구성 보기 판, 휴대폰 사진 3장 묶음 */
+@media (min-width:1100px){
+ .case-rail.is-many li small{display:none}
+ .case-rail.is-many ul{gap:8px}
+ .case-rail.is-many li{padding-bottom:8px}
+}
+@media (min-width:761px){
+ .case-quote{align-items:start}
+ .case-quote .case-actions{position:sticky;top:96px}
+}
+.case-spec-note{margin-top:0;padding-top:14px;border-top:1px solid var(--line)}
+.case-sheet{width:100%;max-width:none;max-height:76vh;margin:auto 0 0;padding:0;border:0;border-radius:18px 18px 0 0;background:#fff;color:var(--ink);overscroll-behavior:contain}
+.case-sheet::backdrop{background:rgb(15 15 20 / 45%)}
+.case-sheet-in{display:grid;gap:12px;padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+.case-sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.paran-content .case-sheet h2{margin:0;font-size:19px;line-height:1.35;font-weight:740;letter-spacing:-.02em;color:var(--ink)}
+.paran-content .case-sheet-x{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.case-sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.case-sheet li{display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.case-sheet li small{font-size:13px;line-height:1.5;color:var(--muted)}
+.case-sheet .button{width:100%;justify-content:center}
+@media (prefers-reduced-motion:no-preference){.case-sheet[open]{animation:case-sheet-in .22s cubic-bezier(.2,.7,.3,1)}@keyframes case-sheet-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
+@media (max-width:760px){
+ .post-photos.n3>a:first-of-type:nth-last-of-type(3){grid-column:1/-1}
+ .post-photos.n2 a::after,.post-photos.n3 a::after{width:22px;height:22px;right:6px;bottom:6px;background-size:12px}
+}
+/* 2026-12-10 화면 검사 4회차: 글 끝 다른 사례, 실제 규격 안내 위로, 구성 보기 판 버튼 고정, 읽은 만큼 선 */
+.post-more{margin-top:56px}
+.post-more-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:20px}
+.paran-content .post-more h2{margin:0;font-size:24px;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.post-more-top .text-link{min-height:44px;font-size:15px}
+.post-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+.post-more li a{display:grid;gap:8px;color:var(--ink);text-decoration:none}
+.post-more-img{display:block;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--surface)}
+.post-more-img img{display:block;width:100%;height:100%;object-fit:cover}
+.post-more strong{font-size:16px;line-height:1.45;font-weight:650;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-more small{font-size:13px;color:var(--muted)}
+.post-more li a:hover strong{text-decoration:underline;text-underline-offset:4px}
+@media (min-width:1100px){.paran-content .post-more{width:min(1144px,calc(100% - 64px))}}
+@media (min-width:761px){.post-more ul.is-few{grid-template-columns:1fr}.post-more ul.is-few li a{grid-template-columns:240px minmax(0,1fr);gap:6px 20px;align-content:center;align-items:start;max-width:720px}.post-more ul.is-few .post-more-img{grid-row:1/4}.post-more ul.is-few strong{align-self:end;font-size:17px}}
+@media (max-width:760px){
+ .post-more{margin-top:40px}
+ .paran-content .post-more h2{font-size:21px}
+ .post-more ul{grid-template-columns:1fr;gap:16px}
+ .post-more li a{grid-template-columns:112px minmax(0,1fr);gap:4px 12px;align-items:start}
+ .post-more-img{grid-row:1/3}
+ .post-more strong{font-size:15px}
+ .post-head h1{text-wrap:pretty}
+}
+.paran-content .case-quote p.case-spec-note{margin:12px 0 0;padding:0;border:0;font-size:15px;line-height:1.6;color:var(--ink)}
+@media (min-width:1100px){.case-rail.is-many li.is-group small{display:block}}
+.case-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
+.case-sheet-in{display:flex;flex-direction:column;gap:12px;min-height:0;max-height:76vh}
+.case-sheet-list{flex:1;min-height:0;overflow-y:auto;padding-right:12px;margin-right:-6px;scrollbar-width:thin;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}
+.case-sheet-list li:last-child{border-bottom:0;padding-bottom:0}
+@media (max-width:1099px){
+ .case-bar::before{content:"";position:absolute;left:0;top:-2px;height:2px;width:calc(var(--read,0)*100%);background:var(--ink)}
+}
+/* 2026-12-10 화면 검사 5회차: 사진 묶음 높이 맞춤, 차례 밑줄, PC 읽기 선, 글자 크기 단계 맞춤 */
+.post-photos.is-just{display:flex;flex-wrap:wrap}
+.post-photos.is-just>a{flex:calc(var(--ar,1.333)) 1 0;min-width:0;aspect-ratio:var(--ar,1.333);background:none}
+.post-photos.is-just>a img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.post-photos.is-just>figcaption{flex:0 0 100%}
+.post-brk{flex:0 0 100%;height:0;margin:-5px 0}
+.post-brk.is-m{display:none}
+@media (max-width:760px){.post-brk.is-m{display:block}}
+.paran-content .post-toc a{text-decoration-color:var(--muted);text-decoration-thickness:1px}
+.post-readline{display:none}
+@media (min-width:1100px){.post-readline{display:block;position:fixed;left:0;top:0;z-index:200;height:2px;width:calc(var(--read,0)*100%);background:var(--ink);pointer-events:none}}
+.paran-content .post-more h2{font-size:26px}
+.paran-content .case-sheet h2{font-size:20px}
+.paran-content .case-rail-note{font-size:13px}
+.paran-content .case-sheet .case-rail-note{margin:0}
+@media (max-width:1099px){.case-bar b{font-size:14px}.case-bar .button{padding-inline:16px}}
+@media (max-width:760px){.paran-content .post-more h2{font-size:22px}}
+/* 2026-12-10 화면 검사 6회차: 읽는 구역 표시, 긴 사진 높이 상한, 휴대폰 표 줄이기, 글줄 끝 맞춤 */
+.paran-content .case-rail-now{margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
+.case-rail-now b{color:var(--ink);font-weight:600}
+.paran-content .case-rail-now a{margin-left:6px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.paran-content .post-toc a[aria-current]{font-weight:700;text-decoration-color:var(--ink)}
+.post-toc{scroll-margin-top:96px}
+.post-toc.is-top{margin:0 0 1.6em;border-top:1px solid var(--ink)}
+.case-sheet-links{display:flex;justify-content:space-between;gap:12px}
+.case-sheet-links .case-consult-link{justify-content:flex-start}
+.case-sheet-list{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:20px}
+.post-photos:not(.n2):not(.n3)>a{background:none}
+.post-photos:not(.n2):not(.n3) img{width:auto;max-width:100%;max-height:min(90vh,900px);margin-inline:auto;object-fit:contain;border-radius:12px}
+.post-photos:not(.n2):not(.n3)>a{width:fit-content;max-width:100%;margin-inline:auto}
+.paran-content .post-head .post-lead{max-width:720px}
+.paran-content .case-quote li small{font-size:14px;line-height:1.55;color:#4b4a55}
+.post-more-img img{object-fit:contain}
+@media (min-width:1100px){
+ .case-rail{top:96px;max-height:calc(100vh - 184px)}
+ .case-rail{grid-template-rows:auto minmax(0,1fr) auto auto auto auto}
+}
+@media (hover:hover) and (min-width:761px){
+ .post-photos a::after{opacity:0;transition:opacity .15s}
+ .post-photos a:hover::after,.post-photos a:focus-visible::after{opacity:1}
+}
+@media (max-width:760px){
+ .post-overview table{font-size:15px;line-height:1.5}
+ .post-overview th,.post-overview td{padding:8px 4px}
+ .paran-content .post-overview th,.paran-content .post-overview td{font-size:15px}
+}
+.paran-content .case-rail-now{display:flex;gap:6px;white-space:nowrap}
+.case-rail-now b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.paran-content .case-rail-now a{margin-left:auto}
