@@ -42,7 +42,7 @@ window.paranCasesReady=(pageId?get('cases'):Promise.resolve(null)).then(list=>{
  const root=document.querySelector('.sv-cases .sv-row');if(!root)return;
  const paper=root.querySelector('.sv-cover.is-paper')?' is-paper':'';
  root.innerHTML=rows.map((c,n)=>{
-  const items=c.files.map(f=>({src:url(f.path),caption:[ROLE[f.role],f.caption].filter(Boolean).join(' · '),alt:f.caption||c.title+' '+ROLE[f.role]}));
+  const items=c.files.map(f=>({src:url(f.path),caption:paren([ROLE[f.role],f.caption]),alt:f.caption||c.title+' '+ROLE[f.role]}));
   const facts=[['발주',c.client],['연도',c.year?String(c.year):'']].filter(x=>x[1]);
   const payload={title:c.title,kind:c.note||'',facts,items};
   const count=items.length>1?`<span class="sv-count">사진 ${items.length}</span>`:'';
@@ -68,7 +68,7 @@ function workList(list){
  const key=s=>String(s||'').replace(/\s+/g,''),seen=new Set(list.map(c=>key(c.title)));
  const cards=[...grid.children],shown=list.filter(c=>c.cover);
  cards.forEach(a=>{const h=a.querySelector('h2,h3');if(h&&seen.has(key(h.textContent)))a.hidden=true});
- const tpl=cards[0],meta=c=>[c.client,c.date].filter(Boolean).join(' · ');
+ const tpl=cards[0],meta=c=>paren([c.client,c.date]);
  // 기본 틀(.case-card)이 아니면(테마 레이아웃) 첫 카드를 본으로 복사해 사진·글·주소만 바꿈
  if(!tpl||tpl.classList.contains('case-card')){grid.insertAdjacentHTML('afterbegin',shown.map(c=>`<article class="case-card is-live"><a href="${esc(postHref(c.slug))}"><img src="${esc(thumb(c.cover,800))}" alt="${esc(c.title)} 사례" width="700" height="460" loading="lazy" decoding="async"><span>${esc(meta(c))}</span><h3>${esc(c.title)} ${ARROW}</h3>${c.summary?`<p>${esc(c.summary)}</p>`:''}</a></article>`).join(''));return}
  shown.slice().reverse().forEach(c=>{const n=tpl.cloneNode(true);n.hidden=false;n.classList.add('is-live');const img=n.querySelector('img');if(img){img.src=thumb(c.cover,800);img.alt=c.title+' 사례';img.removeAttribute('srcset')}
@@ -92,10 +92,10 @@ async function quoteData(c){
  const lines=(c.quote||[]).filter(q=>P(q.serviceId)).map(q=>{const p=P(q.serviceId),options=Object.fromEntries(p.options.map(o=>[o.key,q.options?.[o.key]??o.defaultValue??o.values?.[0]??'']));let price=0;
   try{const e=Q?.estimate(p,options,q.design||1,q.qty||1);price=e?.total?Math.round(e.total):0}catch{}
   const picked=p.options.filter(o=>options[o.key]&&options[o.key]!=='해당 없음').slice(0,3);
-  const spec=picked.map(o=>String(options[o.key])).join(' · ');
+  const spec=picked.map(o=>paren(String(options[o.key]).split(' · '))).join(', ');
   // 옆 칸용 짧은 사양: 크기·받는 방법은 빼고(사례 실제 크기와 다를 수 있어 오해), 의뢰 범위가 먼저
-  const short=p.options.filter(o=>options[o.key]&&options[o.key]!=='해당 없음'&&!/size|크기|delivery|받는/i.test(o.key+' '+(o.label||''))).slice(0,3).map(o=>String(options[o.key]).split(' · ')[0]).join(' · ');
-  return {p,q:{...q,options},price,spec,short}});
+  const short=p.options.filter(o=>options[o.key]&&options[o.key]!=='해당 없음'&&!/size|크기|delivery|받는/i.test(o.key+' '+(o.label||''))).slice(0,3).map(o=>String(options[o.key]).split(' · ')[0]);const shortText=paren(short);
+  return {p,q:{...q,options},price,spec,short:shortText}});
  if(!lines.length)return null;
  // 참고 금액은 글에서 켠 경우만(사례 규격이 홈페이지 선택지와 달라 금액이 실제와 다를 수 있음)
  const show=!!c.show_price,total=lines.reduce((a,l)=>a+l.price,0),unpriced=lines.some(l=>!l.price);
@@ -104,16 +104,18 @@ async function quoteData(c){
  return {lines,show,total,unpriced,caseSpec,href};
 }
 // 금액: 글에서 '참고 금액 보이기'를 켠 경우만 금액. 아니면 장바구니에서 바로 확인한다고 안내(장바구니는 홈페이지 기준 금액을 보여 줌)
-const priceLine=d=>!d.show?'담으면 홈페이지 기준 금액이 바로 나옵니다. 사례와 다른 규격은 상담 때 조정합니다.':d.total?`참고 금액 <b>${d.total.toLocaleString('ko-KR')}원</b>${d.unpriced?' + 상담 항목':''} <small>부가세 포함 · 담으면 장바구니에서 바로 확인</small>`:'담으면 홈페이지 기준 금액이 바로 나옵니다.';
+const priceLine=d=>!d.show?'담으면 홈페이지 기준 금액이 바로 나옵니다. 사례와 다른 규격은 상담 때 조정합니다.':d.total?`참고 금액 <b>${d.total.toLocaleString('ko-KR')}원</b>${d.unpriced?' + 상담 항목':''} <small>(부가세 포함, 담으면 장바구니에서 바로 확인)</small>`:'담으면 홈페이지 기준 금액이 바로 나옵니다.';
 // 담는 사양 한 줄: 홈페이지 선택지 사양 + 디자인 종류 수 + 제작 수량
-const qtyText=l=>[(l.q.design||1)>1?`디자인 ${l.q.design}종`:'',(l.q.qty||1)>1?`${Number(l.q.qty).toLocaleString('ko-KR')}부`:''].filter(Boolean).join(' · ');
-const putText=l=>[l.spec,qtyText(l)].filter(Boolean).join(' · ');
+// 가운뎃점으로 잇지 않는다: 앞의 것이 주된 말, 뒤의 것은 괄호 안 부연 (2026-12-09)
+const paren=a=>{const[x,...r]=a.filter(Boolean);return x?(r.length?`${x} (${r.join(', ')})`:x):''};
+const qtyText=l=>paren([(l.q.qty||1)>1?`${Number(l.q.qty).toLocaleString('ko-KR')}부`:'',(l.q.design||1)>1?`디자인 ${l.q.design}종`:'']);
+const putText=l=>[l.spec,qtyText(l)].filter(Boolean).join(', ');
 const CONSULT=`<a class="text-link case-consult-link" href="/request/?mode=consult">다른 사양으로 상담하기 ${ARROW}</a>`;
 function quoteHtml(d){
  if(!d)return '';
  const {lines,show}=d,what=lines.length===1?`${lines[0].p.name} 구성을`:`${lines.length}가지 구성을`;
  return `<section class="wrap case-quote" aria-labelledby="case-quote-h"><div><h2 id="case-quote-h">이 사례 구성으로 견적 받기</h2><p>파란이 이 사례에서 맡은 ${esc(what)} 홈페이지 선택지 중 가장 가까운 사양으로 장바구니에 담습니다. 담은 뒤 수량·사양을 바꿀 수 있습니다.</p>
-   <ul>${lines.map(l=>`<li><b>${esc(l.p.name)}</b>${l.q.label?` <span>${esc(l.q.label)}</span>`:''}<small>담는 사양 · ${esc(putText(l))}</small>${show?`<em>${l.price?l.price.toLocaleString('ko-KR')+'원':'상담 후 확정'}</em>`:''}</li>`).join('')}</ul>
+   <ul>${lines.map(l=>`<li><b>${esc(l.p.name)}</b>${l.q.label?` <span>${esc(l.q.label)}</span>`:''}<small>담는 사양: ${esc(putText(l))}</small>${show?`<em>${l.price?l.price.toLocaleString('ko-KR')+'원':'상담 후 확정'}</em>`:''}</li>`).join('')}</ul>
    ${d.caseSpec?`<p class="case-spec-note">실제 사례 규격은 <b>${esc(d.caseSpec)}</b>입니다. 같은 규격이 필요하면 담은 뒤 바꾸거나 상담 때 말씀해 주세요.</p>`:''}
    <p class="case-total">${priceLine(d)}</p></div>
    <div class="case-actions"><a class="button primary" data-case-cart href="${esc(d.href)}">담고 장바구니로 가기</a>${CONSULT}</div></section>`;
@@ -135,7 +137,7 @@ function mountRail(d){
  aside.innerHTML=`<h2 class="case-rail-h" id="case-rail-h">이 사례 구성</h2><ul>${d.lines.map(l=>`<li><p class="case-rail-row"><b>${esc(l.p.name)}</b><span>${esc(qtyText(l))}</span></p><small>${esc(l.short)}</small></li>`).join('')}</ul><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><p class="case-rail-note">${d.show&&d.total?`참고 금액 ${d.total.toLocaleString('ko-KR')}원`:'담은 뒤 금액이 바로 나옵니다.'}</p>${CONSULT}`;
  if(!aside.parentNode)lay.append(aside);
  const bar=document.createElement('aside');bar.className='case-bar';bar.setAttribute('aria-label','이 사례 구성 담기');
- const names=[...new Set(d.lines.map(l=>l.p.name))],sub=names.slice(0,3).join(' · ')+(names.length>3?' 등':'');
+ const names=[...new Set(d.lines.map(l=>l.p.name))],sub=names.slice(0,3).join(', ')+(names.length>3?' 등':'');
  bar.innerHTML=`<span><b>이 사례 구성 ${d.lines.length}개</b><small>${esc(sub)}</small></span><a class="button primary" href="${esc(d.href)}">담고 장바구니로</a>`;
  // 사이트 버튼 모양이 .paran-content 안에서만 적용되므로 그 안에 붙임(position:fixed 라 위치는 화면 기준)
  (box.closest('.paran-content')||document.body).append(bar);document.body.classList.add('has-case-bar');

@@ -558,7 +558,7 @@ export function fillWorkList(tpl: string, posts: CasePost[]) {
   const titles = new Set(shown.map((p) => key(p.title)));
   const cards = shown
     .map((p) => {
-      const meta = [p.client, p.date].filter(Boolean).join(" · ");
+      const meta = p.client && p.date ? `${p.client} (${p.date})` : p.client || p.date || "";
       return `<div class="${card} is-live"><img alt="${esc(oneLine(p.cover_alt) || p.title + " 사례")}" class="${imgCls}" loading="lazy" src="${esc(sizedPath(p.cover!, 800))}"${
         p.cover_w && p.cover_h ? ` width="${p.cover_w}" height="${p.cover_h}"` : ""
       }/><div class="${textCls}"><span>${esc(meta)}</span><h3>${esc(p.title)} ${arrow}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ""}<a class="${linkCls}" href="${postPath(

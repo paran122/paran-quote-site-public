@@ -80,7 +80,7 @@
 
 /* 글 머리: 게시·수정일 */
 .paran-content .post-head .post-dates{display:flex;flex-wrap:wrap;justify-content:flex-end;margin:0 0 0 auto;font-size:13px;line-height:1.6;color:var(--muted)}
-.post-dates span+span::before{content:"·";margin:0 8px}
+.post-dates span+span{margin-left:12px}
 .post-ov-svc td a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .case-facts dd a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
