@@ -1,13 +1,22 @@
 /* 진행 사례 글(/work/p/)과 견적 담기 상자 (2026-11-14, 블로그형). 색·모서리는 theme.css 토큰 */
-.post .post-head{padding-top:56px;text-align:center}
-.post-head .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px;font-size:15px}
-.post-head h1{margin-bottom:0;max-width:20em;margin:0 auto;font-size:clamp(30px,4.4vw,52px);line-height:1.2;letter-spacing:-.02em}
-.post-lead{max-width:40em;margin:18px auto 0;color:var(--muted);font-size:18px;line-height:1.7}
-.case-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px;margin:28px 0 0;padding:0;text-align:center}
-.case-facts div{display:grid;gap:2px}
+/* 글 머리: 본문과 같은 왼쪽 축. 탐색 줄 → 제목 → 요약 → 사양 띠(발주·일정·장소) 네 층 */
+.post .post-head{padding-top:40px;text-align:left}
+.post-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-bottom:8px}
+.paran-content .post-head .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:500;color:var(--muted)}
+.post-head .back svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paran-content .post-head .back:hover{color:var(--ink)}
+.post-head h1{max-width:none;margin:0;font-size:clamp(25px,1.1rem + 2vw,40px);line-height:1.28;letter-spacing:-.02em;text-wrap:balance;word-break:keep-all;overflow-wrap:break-word}
+.paran-content .post-head .post-lead{max-width:680px;margin:16px 0 0;color:var(--ink);font-size:18px;line-height:1.65;word-break:keep-all;text-wrap:pretty}
+.case-facts{display:grid;grid-template-columns:fit-content(240px) max-content minmax(240px,1fr);gap:16px 48px;margin:28px 0 0;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.case-facts div{display:grid;gap:2px;align-content:start;min-width:0}
 .case-facts dt{font-size:13px;color:var(--muted)}
-.case-facts dd{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
-.case-hero{margin-top:8px}
+.case-facts dd{margin:0;font-size:16px;line-height:1.5;font-weight:600;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.case-venue-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:2px;font-size:14px;font-weight:400;color:var(--muted)}
+.case-facts dd a.case-venue-map{padding:13px 0;margin:-13px 0;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.case-venue-map svg{width:12px;height:12px;margin-left:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.case-venue-addr{flex:0 1 auto;min-width:0}
+@media (min-width:761px){.post-head h1 span{display:inline-block}}
+.case-hero{margin-top:32px}
 .case-hero img{display:block;width:auto;max-width:100%;height:auto;max-height:80vh;margin:0 auto;object-fit:contain;border-radius:var(--radius)}
 
 .case-quote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:48px;padding:32px 36px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
@@ -47,8 +56,14 @@
 .post-photos.n2 img,.post-photos.n3 img{height:100%;aspect-ratio:4/3;object-fit:contain}
 .post-photos figcaption{grid-column:1/-1;margin-top:2px;font-size:14px;color:var(--muted);text-align:center}
 @media (max-width:760px){
- .post-head{padding-top:32px}
- .post-lead{font-size:16px}
+ .post .post-head{padding-top:20px}
+ .post-top{margin-bottom:4px}
+ .paran-content .post-head .post-lead{margin-top:12px;font-size:16px}
+ .case-facts{grid-template-columns:minmax(0,1fr) max-content;gap:12px 24px;margin-top:20px;padding:14px 0}
+ .case-facts .is-venue{grid-column:1/-1}
+ .case-facts .is-date dd{white-space:nowrap}
+ .post-dates span:nth-child(3){display:none}
+ .case-hero{margin-top:24px}
  .post-body{font-size:16px;margin-top:32px}
  .post-body>h2{font-size:22px}
  .post-photos.n3{grid-template-columns:1fr 1fr}
@@ -64,7 +79,9 @@
 @media (max-width:760px){.post-faq>h2{font-size:22px}.post-faq-item h3{font-size:17px}}
 
 /* 글 머리: 게시·수정일 */
-.post-dates{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:18px 0 0;font-size:13px;color:var(--muted)}
+.paran-content .post-head .post-dates{display:flex;flex-wrap:wrap;justify-content:flex-end;margin:0 0 0 auto;font-size:13px;line-height:1.6;color:var(--muted)}
+.post-dates span+span::before{content:"·";margin:0 8px}
+.post-ov-svc td a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .case-facts dd a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 /* 서비스 상세: 이 서비스로 진행한 사례 (서비스 상세 테마에는 --ink 등이 없을 수 있어 기본값을 둠) */
@@ -160,7 +177,7 @@
  .case-bar.is-off{transform:translateY(110%);visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),visibility 0s .25s}
  .case-bar span{display:grid;flex:1;min-width:0}
  .case-bar b{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .case-bar small{font-size:12px;color:var(--muted)}
+ .case-bar small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .case-bar .button{flex:none;min-height:44px}
  body.has-case-bar{padding-bottom:76px}
 }
