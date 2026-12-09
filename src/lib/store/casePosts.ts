@@ -224,25 +224,25 @@ export function renderPostHtml(post: CasePost) {
   const serviceLinks = ids
     .map((id) => (LIVE_SERVICES.has(id) ? `<a href="/services/${id}/">${esc(serviceName(id))}</a>` : esc(serviceName(id))))
     .join(", ");
-  const facts: [string, string][] = (
+  // 글 머리에는 발주·일정·장소만 둔다. 서비스 링크와 담당은 「한눈에 보기」 표로 내려 머리를 짧게 유지
+  const facts: [string, string, string][] = (
     [
-      ["발주", esc(post.client)],
-      ["일정", esc(post.date)],
-      ["장소", venueHtml(post)],
-      ["맡은 일", serviceLinks],
-    ] as [string, string][]
+      ["발주처", esc(post.client), "client"],
+      ["행사일", esc(post.date), "date"],
+      ["장소", venueHtml(post), "venue"],
+    ] as [string, string, string][]
   ).filter((x) => x[1]);
   const pub = ymd(post.published), upd = ymd(post.updated);
   const dates = pub
     ? `<p class="post-dates"><span>게시 <time datetime="${esc(post.published)}">${pub}</time></span>${
         upd && upd > pub ? `<span>수정 <time datetime="${esc(post.updated)}">${upd}</time></span>` : ""
-      }${post.team?.trim() ? `<span>담당 ${esc(oneLine(post.team))}</span>` : ""}<span>작성 파란컴퍼니</span></p>`
+      }<span>작성 파란컴퍼니</span></p>`
     : "";
-  const ov = postOverview(post);
-  const overview = ov.length
-    ? `<section class="post-overview" aria-labelledby="post-ov-h"><h2 id="post-ov-h">한눈에 보기</h2><table><tbody>${ov
-        .map((r) => `<tr><th scope="row">${esc(r.k)}</th><td>${esc(r.v)}</td></tr>`)
-        .join("")}</tbody></table></section>`
+  const ovRows = postOverview(post).map((r) => `<tr><th scope="row">${esc(r.k)}</th><td>${esc(r.v)}</td></tr>`);
+  if (serviceLinks) ovRows.push(`<tr class="post-ov-svc"><th scope="row">관련 서비스</th><td>${serviceLinks}</td></tr>`);
+  if (post.team?.trim()) ovRows.push(`<tr><th scope="row">담당</th><td>${esc(oneLine(post.team))}</td></tr>`);
+  const overview = ovRows.length
+    ? `<section class="post-overview" aria-labelledby="post-ov-h"><h2 id="post-ov-h">한눈에 보기</h2><table><tbody>${ovRows.join("")}</tbody></table></section>`
     : "";
   const tl = postTimeline(post);
   const timeline = tl.length
@@ -280,10 +280,10 @@ export function renderPostHtml(post: CasePost) {
     )
     .join("");
   return `<article class="post">
-  <header class="wrap post-head"><nav class="post-crumbs" aria-label="현재 위치"><a class="text-link back" href="/work/">← 진행 사례</a></nav><h1>${esc(post.title)}</h1>${
+  <header class="wrap post-head"><div class="post-top"><nav class="post-crumbs" aria-label="현재 위치"><a class="text-link back" href="/work/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>진행 사례</a></nav>${dates}</div><h1>${titleHtml(post.title)}</h1>${
     post.summary ? `<p class="post-lead">${esc(post.summary)}</p>` : ""
   }
-   ${facts.length ? `<dl class="case-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}${dates}</header>
+   ${facts.length ? `<dl class="case-facts">${facts.map(([k, v, c]) => `<div class="is-${c}"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}</header>
   ${cover ? `<div class="wrap case-hero"${cover.w && cover.h ? ` style="--ar:${cover.w}/${cover.h}"` : ""}>${imgTag(cover.path, cover.alt, cover.w, cover.h, "(min-width: 1000px) 720px, 100vw", true)}</div>` : ""}
   <div class="wrap post-body">${overview}${body}${videos ? `<h2>현장 영상</h2>${videos}` : ""}${timeline}${faqs.length ? `<section class="post-faq" aria-labelledby="post-faq-h"><h2 id="post-faq-h">자주 묻는 질문</h2>${faqs.join("")}</section>` : ""}</div></article>
   <div data-case-quote></div>${
@@ -317,12 +317,18 @@ export function postalAddress(addr?: string | null) {
     ? { ...base, addressRegion: t[0], addressLocality: t[1], streetAddress: t.slice(2).join(" ") }
     : { ...base, streetAddress: a };
 }
+/** 글 머리 제목: 첫 쉼표에서 두 덩어리로 나눠, 넓은 화면에서 행사 이름과 장소가 줄 중간에서 끊기지 않게 */
+function titleHtml(title: string) {
+  const i = title.indexOf(", ");
+  return i > 0 ? `<span>${esc(title.slice(0, i + 1))}</span> <span>${esc(title.slice(i + 2))}</span>` : esc(title);
+}
 /** 글 머리 「장소」 칸: 장소 이름 · 주소 · 지도 링크 */
 function venueHtml(post: CasePost) {
   const v = oneLine(post.venue);
   if (!v) return "";
   const a = oneLine(post.venue_address), m = venueMap(post);
-  return `${esc(v)}${a ? `<br><span class="case-venue-addr">${esc(a)}</span>` : ""}${m ? ` <a class="text-link" href="${esc(m)}" target="_blank" rel="noopener">지도</a>` : ""}`;
+  const sub = `${a ? `<span class="case-venue-addr">${esc(a)}</span>` : ""}${m ? `<a class="case-venue-map" href="${esc(m)}" target="_blank" rel="noopener" aria-label="${esc(v)} 지도 보기 (새 창)">지도 보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>` : ""}`;
+  return `${esc(v)}${sub ? `<span class="case-venue-sub">${sub}</span>` : ""}`;
 }
 
 /** 일정 칸 → 시작·끝 날짜(ISO). '2026.11.06–07' · '2026.11.05' · '2026.11.30~12.02' · '2026.12.30 - 2027.01.02'. 못 읽으면 null */
