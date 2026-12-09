@@ -381,3 +381,5 @@
 @media (min-width:1100px){.case-rail{grid-template-columns:minmax(0,1fr)}.paran-content .case-rail-now{min-width:0}}
 /* 확대 단추는 오른쪽 위 — 시안 판은 그림 아래쪽에 이름이 있어 오른쪽 아래면 가린다 */
 .post-photos a::after{top:10px;bottom:auto}
+/* 휴대폰 막대 왼쪽 전체가 「구성 보기」 누르는 자리 — 글자도 누를 곳으로 보이게 */
+@media (max-width:1099px){.case-bar-see{min-height:48px}.case-bar-see em{font-size:14px;font-weight:600;color:var(--ink)}}
