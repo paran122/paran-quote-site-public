@@ -127,6 +127,7 @@ function quoteHtml(d){
 }
 // 서비스 상세의 '견적 구성하기' 칸처럼 늘 보이는 견적 칸: PC는 오른쪽 고정, 폰은 화면 아래 막대.
 // 글 끝 큰 견적 칸이 화면에 들어오거나 지나가면 둘 다 숨김(같은 버튼 두 번 X). 숨길 때는 inert 로 키보드 초점도 막음
+function tidySvc(){const td=document.querySelector('.post-ov-svc td');if(!td)return;const a=[...td.querySelectorAll('a')];if(!a.length||td.textContent.split(',').length===a.length)return;td.textContent='';a.forEach((x,i)=>{if(i)td.append(', ');td.append(x)})}
 function setOff(el,off){el.classList.toggle('is-off',off);if(off)el.setAttribute('inert','');else el.removeAttribute('inert')}
 function mountRail(d){
  const box=document.querySelector('[data-case-view]')||document.body;
@@ -146,11 +147,15 @@ function mountRail(d){
   const flat=x=>String(x||'').replace(/\s/g,''),echo=!sub||flat(g.p.name).includes(flat(sub));
   return `<li${one?'':' class="is-group"'}><p class="case-rail-row"><b>${esc(g.p.name)}</b><span>${esc(one?qtyText(l):sum.toLocaleString('ko-KR')+unitOf(g.p))}</span></p>${echo?'':`<small>${esc(sub)}</small>`}</li>`};
  const NOTE=`${d.show&&d.total?`참고 금액 ${d.total.toLocaleString('ko-KR')}원. `:''}홈페이지 선택지 중 가까운 사양으로 담깁니다. 담은 뒤 금액이 바로 나오고, 수량과 사양을 바꿀 수 있습니다.`;
+ // 묶인 행 수와 담기는 줄 수가 다르면 글 끝 목록과 같은 숫자를 함께 적음
+ const CNT=d.lines.length>groups.length?` <small class="case-cnt">${d.lines.length}개 항목</small>`:'';
  aside.classList.toggle('is-many',groups.length>=7);
- aside.innerHTML=`<h2 class="case-rail-h" id="case-rail-h">이 사례 구성 ${groups.length}가지</h2><ul tabindex="0" aria-label="담기는 구성 목록">${groups.map(row).join('')}</ul><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><p class="case-rail-note">${esc(NOTE)}</p>${CONSULT}<p class="case-rail-now" data-now hidden></p>`;
+ aside.innerHTML=`<h2 class="case-rail-h" id="case-rail-h">이 사례 구성 ${groups.length}가지${CNT}</h2><ul tabindex="0" aria-label="담기는 구성 목록">${groups.map(row).join('')}</ul><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><p class="case-rail-note">${esc(NOTE)}</p>${CONSULT}<p class="case-rail-now" data-now hidden></p>`;
  // 목록이 길어 상자 안에서 넘치면 아래 끝을 흐리게(더 있다는 표시), 끝까지 내리면 풂
  const ul=aside.querySelector('ul'),fade=()=>ul.classList.toggle('is-more',ul.scrollHeight-ul.clientHeight-ul.scrollTop>4);
- ul.addEventListener('scroll',fade,{passive:true});addEventListener('resize',fade);requestAnimationFrame(fade);
+ // 목록이 상자 안에서 넘치면 줄을 촘촘하게 해 한 화면에 다 보이게 함(그래도 넘치면 아래 끝 흐림)
+ const fit=()=>{aside.classList.remove('is-tight');if(ul.scrollHeight-ul.clientHeight>4)aside.classList.add('is-tight');fade()};
+ ul.addEventListener('scroll',fade,{passive:true});addEventListener('resize',fit);requestAnimationFrame(fit);
  if(!aside.parentNode)lay.append(aside);
  const bar=document.createElement('aside');bar.className='case-bar';bar.setAttribute('aria-label','이 사례 구성 담기');
  const names=[...new Set(d.lines.map(l=>l.p.name))],sub=names.slice(0,3).join(', ')+(names.length>3?' 등':'');
@@ -160,12 +165,12 @@ function mountRail(d){
  const host=box.closest('.paran-content')||document.body;host.append(bar);document.body.classList.add('has-case-bar');
  // 구성 보기 판: dialog 를 쓸 수 있으면 판으로, 아니면 링크 그대로 글 끝 목록으로 감
  const sheet=document.createElement('dialog');sheet.className='case-sheet';sheet.setAttribute('aria-labelledby','case-sheet-h');
- sheet.innerHTML=`<div class="case-sheet-in"><div class="case-sheet-top"><h2 id="case-sheet-h">이 사례 구성 ${groups.length}가지</h2><button type="button" class="case-sheet-x">닫기</button></div><div class="case-sheet-list"><ul>${groups.map(row).join('')}</ul></div><p class="case-rail-note">${esc(NOTE)}</p><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><div class="case-sheet-links">${CONSULT}<a class="text-link case-consult-link" href="#post-toc" data-sheet-close>차례 보기</a></div></div>`;
+ sheet.innerHTML=`<div class="case-sheet-in"><div class="case-sheet-top"><h2 id="case-sheet-h">이 사례 구성 ${groups.length}가지${CNT}</h2><button type="button" class="case-sheet-x">닫기</button></div><div class="case-sheet-list"><ul>${groups.map(row).join('')}</ul></div><p class="case-rail-note">${esc(NOTE)}</p><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><div class="case-sheet-links">${CONSULT}<a class="text-link case-consult-link" href="#post-toc" data-sheet-close>차례 보기</a></div></div>`;
  host.append(sheet);
  if(typeof sheet.showModal==='function'){bar.querySelector('.case-bar-see').addEventListener('click',e=>{e.preventDefault();sheet.showModal()});
   sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('.case-sheet-x,[data-sheet-close]'))sheet.close()})}
  const big=document.querySelector('[data-case-quote] .case-quote .case-actions')||document.querySelector('[data-case-quote] .case-quote');
- if(big){let t=0;const check=()=>{t=0;const off=big.getBoundingClientRect().top<innerHeight-24;if(bar.classList.contains('is-off')!==off){setOff(bar,off);setOff(aside,off);document.body.classList.toggle('has-case-bar',!off)}};
+ if(big){let t=0;const check=()=>{t=0;const top=big.getBoundingClientRect().top,off=top<innerHeight-24,offRail=top<innerHeight*.6;if(bar.classList.contains('is-off')!==off){setOff(bar,off);document.body.classList.toggle('has-case-bar',!off)}if(aside.classList.contains('is-off')!==offRail)setOff(aside,offRail)};
   const on=()=>{if(!t)t=requestAnimationFrame(check)};addEventListener('scroll',on,{passive:true});addEventListener('resize',on);check()}
 }
 // 긴 글 건너뛰기: 소제목(h2)으로 차례 한 줄을 만들어 '한눈에 보기' 아래에 둔다. 소제목이 '구역: 설명' 꼴이면 구역만
@@ -228,7 +233,7 @@ async function postView(){
  // 서버가 넣어 둔 글 데이터(#case-data)가 있으면 그것으로 견적 칸만 그림(미리보기 초안 포함)
  if(ssr&&ssr===slug){let c=null;try{c=JSON.parse(document.getElementById('case-data')?.textContent||'null')}catch{}
   if(!c){const l=await get('post',slug);c=l?.[0]}
-  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();keepDims();justify();readLine();mountMore(slug);return}
+  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();tidySvc();keepDims();justify();readLine();mountMore(slug);return}
  const list=slug?await get('post',slug):null,c=list?.[0];
  if(!c){box.innerHTML=`<section class="page-intro wrap"><h1>사례를 찾을 수 없습니다.</h1><p>${list?'주소가 바뀌었거나 게시가 내려간 사례입니다.':'사례 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}</p><a class="button primary" href="/work/">진행 사례 전체 보기 ${ARROW}</a></section>`;return}
  document.title=c.title+' | 파란컴퍼니';
@@ -249,7 +254,7 @@ async function postView(){
   <div class="wrap post-body">${body}${faqs.length?`<section class="post-faq" aria-labelledby="post-faq-h"><h2 id="post-faq-h">자주 묻는 질문</h2>${faqs.join('')}</section>`:''}</div></article>
   <div data-case-quote>${quoteHtml(qd)}</div>
   ${(c.quote||[]).length?'':`<section class="wrap"><div class="callout"><h2>비슷한 결과물이 필요하신가요?</h2><p>필요한 서비스만 골라 상담하세요. 사양과 수량을 정하면 견적을 안내합니다.</p><a class="button primary" href="/request/?mode=consult">상담 요청하기 ${ARROW}</a></div></section>`}`;
- mountRail(qd);mountToc();keepDims();justify();readLine();mountMore(slug);
+ mountRail(qd);mountToc();tidySvc();keepDims();justify();readLine();mountMore(slug);
 }
 
 // ---- 서비스 상세: 이 서비스로 진행한 사례 글 (FAQ 앞) ----
