@@ -440,7 +440,3 @@
 }
 @media (max-width:599px){.post-photos.is-boards>a{max-height:none}.post-photos.is-boards{gap:14px}}
 /* 휴대폰 한눈에 보기 접기 단추 */
-.paran-content .post-ov-more{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
-.post-ov-more small{font-size:13px;font-weight:400;color:#4b4a55}
-.post-ov-more::after{content:"";width:7px;height:7px;margin-left:auto;align-self:center;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
-.post-ov-more[aria-expanded=true]::after{transform:rotate(-135deg)}

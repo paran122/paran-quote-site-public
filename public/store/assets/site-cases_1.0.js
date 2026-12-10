@@ -148,17 +148,6 @@ function quoteHtml(d){
 // 서비스 상세의 '견적 구성하기' 칸처럼 늘 보이는 견적 칸: PC는 오른쪽 고정, 폰은 화면 아래 막대.
 // 글 끝 큰 견적 칸이 화면에 들어오거나 지나가면 둘 다 숨김(같은 버튼 두 번 X). 숨길 때는 inert 로 키보드 초점도 막음
 function tidySvc(){const td=document.querySelector('.post-ov-svc td');if(!td)return;const a=[...td.querySelectorAll('a')];if(!a.length||td.textContent.split(',').length===a.length)return;td.textContent='';a.forEach((x,i)=>{if(i)td.append(', ');td.append(x)})}
-// 휴대폰: 한눈에 보기 표가 8줄 넘으면 앞 5줄만 보이고 나머지는 [나머지 n줄 보기]로 펼침(본문까지 한참 내려가지 않게)
-function foldOverview(){
- const tb=document.querySelector('[data-case-view] .post-overview tbody');if(!tb||!phoneNow()||tb.dataset.fold)return;
- const rows=[...tb.rows];if(rows.length<=8)return;tb.dataset.fold='1';
- const rest=rows.slice(5);rest.forEach(r=>r.hidden=true);
- const b=document.createElement('button');b.type='button';b.className='post-ov-more';b.setAttribute('aria-expanded','false');
- const names=rest.map(r=>r.cells[0]?.textContent.trim()).filter(Boolean).slice(0,4).join(', ');
- b.innerHTML=`나머지 ${rest.length}줄 보기 <small>${esc(names)}${rest.length>4?' 등':''}</small>`;
- b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';rest.forEach(r=>r.hidden=!open);b.setAttribute('aria-expanded',String(open));b.firstChild.nodeValue=open?'접기 ':`나머지 ${rest.length}줄 보기 `;b.querySelector('small').hidden=open});
- tb.closest('table').after(b);
-}
 // 장소 없는 글(디자인 납품)의 날짜 이름은 「작업 기간」(서버 casePosts.ts 와 같은 규칙). 예전 서버 HTML 이 남아 있어도 맞게
 function factsLabel(){const f=document.querySelector('[data-case-view] .case-facts');if(!f||f.querySelector('.is-venue'))return;const dt=f.querySelector('.is-date dt');if(dt&&dt.textContent.trim()==='행사일')dt.textContent='작업 기간'}
 function setOff(el,off){el.classList.toggle('is-off',off);if(off)el.setAttribute('inert','');else el.removeAttribute('inert')}
@@ -283,7 +272,7 @@ async function postView(){
  // 서버가 넣어 둔 글 데이터(#case-data)가 있으면 그것으로 견적 칸만 그림(미리보기 초안 포함)
  if(ssr&&ssr===slug){let c=null;try{c=JSON.parse(document.getElementById('case-data')?.textContent||'null')}catch{}
   if(!c){const l=await get('post',slug);c=l?.[0]}
-  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();tidySvc();factsLabel();foldOverview();keepDims();justify();readLine();mountMore(slug);return}
+  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();tidySvc();factsLabel();keepDims();justify();readLine();mountMore(slug);return}
  const list=slug?await get('post',slug):null,c=list?.[0];
  if(!c){box.innerHTML=`<section class="page-intro wrap"><h1>사례를 찾을 수 없습니다.</h1><p>${list?'주소가 바뀌었거나 게시가 내려간 사례입니다.':'사례 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}</p><a class="button primary" href="/work/">진행 사례 전체 보기 ${ARROW}</a></section>`;return}
  document.title=c.title+' | 파란컴퍼니';
@@ -304,7 +293,7 @@ async function postView(){
   <div class="wrap post-body">${body}${faqs.length?`<section class="post-faq" aria-labelledby="post-faq-h"><h2 id="post-faq-h">자주 묻는 질문</h2>${faqs.join('')}</section>`:''}</div></article>
   <div data-case-quote>${quoteHtml(qd)}</div>
   ${(c.quote||[]).length?'':`<section class="wrap"><div class="callout"><h2>비슷한 결과물이 필요하신가요?</h2><p>필요한 서비스만 골라 상담하세요. 사양과 수량을 정하면 견적을 안내합니다.</p><a class="button primary" href="/request/?mode=consult">상담 요청하기 ${ARROW}</a></div></section>`}`;
- mountRail(qd);mountToc();tidySvc();factsLabel();foldOverview();keepDims();justify();readLine();mountMore(slug);
+ mountRail(qd);mountToc();tidySvc();factsLabel();keepDims();justify();readLine();mountMore(slug);
 }
 
 // ---- 서비스 상세: 이 서비스로 진행한 사례 글 (FAQ 앞) ----
