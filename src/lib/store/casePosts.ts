@@ -228,7 +228,8 @@ export function renderPostHtml(post: CasePost) {
   const facts: [string, string, string][] = (
     [
       ["발주처", esc(post.client), "client"],
-      ["행사일", esc(post.date), "date"],
+      // 장소가 없는 디자인 납품 건은 행사가 아니라 작업 기간
+      [post.venue?.trim() ? "행사일" : "작업 기간", esc(post.date), "date"],
       ["장소", venueHtml(post), "venue"],
     ] as [string, string, string][]
   ).filter((x) => x[1]);
