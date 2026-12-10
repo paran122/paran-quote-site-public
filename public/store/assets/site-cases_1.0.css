@@ -376,6 +376,10 @@
  .paran-content .case-rail.is-tight .case-rail-note{font-size:12.5px;line-height:1.45}
  .case-rail.is-tight .case-consult-link{min-height:36px}
 }
-@media (max-width:760px){.post-photos:is(.n2,.n3,.n4) a::after{transform:scale(.72);transform-origin:100% 100%}}
+@media (max-width:760px){.post-photos:is(.n2,.n3,.n4) a::after{transform:scale(.72);transform-origin:100% 0}}
 .case-cnt{margin-left:6px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);white-space:nowrap}
 @media (min-width:1100px){.case-rail{grid-template-columns:minmax(0,1fr)}.paran-content .case-rail-now{min-width:0}}
+/* 확대 단추는 오른쪽 위 — 시안 판은 그림 아래쪽에 이름이 있어 오른쪽 아래면 가린다 */
+.post-photos a::after{top:10px;bottom:auto}
+/* 휴대폰 막대 왼쪽 전체가 「구성 보기」 누르는 자리 — 글자도 누를 곳으로 보이게 */
+@media (max-width:1099px){.case-bar-see{min-height:48px}.case-bar-see em{font-size:14px;font-weight:600;color:var(--ink)}}

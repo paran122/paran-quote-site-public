@@ -118,7 +118,7 @@ const putText=l=>[l.spec,qtyText(l)].filter(Boolean).join(', ');
 const CONSULT=`<a class="text-link case-consult-link" href="/request/?mode=consult">다른 사양으로 상담하기 ${ARROW}</a>`;
 function quoteHtml(d){
  if(!d)return '';
- const {lines,show}=d,what=lines.length===1?`${lines[0].p.name} 구성을`:d.kinds===lines.length?`${d.kinds}가지 구성을`:`${d.kinds}가지 서비스, ${lines.length}개 항목을`;
+ const {lines,show}=d,what=lines.length===1?`${lines[0].p.name} 구성을`:d.kinds===lines.length?`${d.kinds}가지 구성을`:`${d.kinds}가지 서비스(장바구니 ${lines.length}줄)를`;
  return `<section class="wrap case-quote" aria-labelledby="case-quote-h"><div><h2 id="case-quote-h">이 사례 구성으로 견적 받기</h2><p>파란이 이 사례에서 맡은 ${esc(what)} 홈페이지 선택지 중 가장 가까운 사양으로 장바구니에 담습니다. 담으면 금액이 바로 나오고, 수량과 사양을 바꿀 수 있습니다.</p>
    ${d.caseSpec?`<p class="case-spec-note">실제 사례 규격은 <b>${esc(d.caseSpec)}</b>입니다. 같은 규격이 필요하면 담은 뒤 바꾸거나 상담 때 말씀해 주세요.</p>`:''}
    <ul>${lines.map(l=>`<li><b>${esc(l.p.name)}</b>${l.q.label?` <span>${esc(l.q.label)}</span>`:''}<small>담는 사양: ${esc(putText(l))}</small>${show?`<em>${l.price?l.price.toLocaleString('ko-KR')+'원':'상담 후 확정'}</em>`:''}</li>`).join('')}</ul>
@@ -148,7 +148,7 @@ function mountRail(d){
   return `<li${one?'':' class="is-group"'}><p class="case-rail-row"><b>${esc(g.p.name)}</b><span>${esc(one?qtyText(l):sum.toLocaleString('ko-KR')+unitOf(g.p))}</span></p>${echo?'':`<small>${esc(sub)}</small>`}</li>`};
  const NOTE=`${d.show&&d.total?`참고 금액 ${d.total.toLocaleString('ko-KR')}원. `:''}홈페이지 선택지 중 가까운 사양으로 담깁니다. 담은 뒤 금액이 바로 나오고, 수량과 사양을 바꿀 수 있습니다.`;
  // 묶인 행 수와 담기는 줄 수가 다르면 글 끝 목록과 같은 숫자를 함께 적음
- const CNT=d.lines.length>groups.length?` <small class="case-cnt">${d.lines.length}개 항목</small>`:'';
+ const CNT=d.lines.length>groups.length?` <small class="case-cnt">장바구니 ${d.lines.length}줄</small>`:'';
  aside.classList.toggle('is-many',groups.length>=7);
  aside.innerHTML=`<h2 class="case-rail-h" id="case-rail-h">이 사례 구성 ${groups.length}가지${CNT}</h2><ul tabindex="0" aria-label="담기는 구성 목록">${groups.map(row).join('')}</ul><a class="button primary" href="${esc(d.href)}">담고 장바구니로 가기</a><p class="case-rail-note">${esc(NOTE)}</p>${CONSULT}<p class="case-rail-now" data-now hidden></p>`;
  // 목록이 길어 상자 안에서 넘치면 아래 끝을 흐리게(더 있다는 표시), 끝까지 내리면 풂
