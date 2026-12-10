@@ -116,18 +116,51 @@ const num=l=>Number(l.q.qty||1).toLocaleString('ko-KR');
 const qtyText=l=>paren([num(l)+unitOf(l.p),(l.q.design||1)>1&&!(unitOf(l.p)==='종'&&Number(l.q.qty||1)===Number(l.q.design))?`디자인 ${l.q.design}종`:'']);
 const putText=l=>[l.spec,qtyText(l)].filter(Boolean).join(', ');
 const CONSULT=`<a class="text-link case-consult-link" href="/request/?mode=consult">다른 사양으로 상담하기 ${ARROW}</a>`;
+// 실제 사례 규격 한 칸(쉼표로 이은 글)을 항목 목록으로: 괄호 밖 쉼표·줄바꿈에서 자르고, 치수 앞까지를 품목 이름(굵게)으로
+function specItems(t){
+ const out=[];let cur='',dep=0;
+ for(const ch of String(t||'')){if('(（['.includes(ch))dep++;else if(')）]'.includes(ch))dep=Math.max(0,dep-1);
+  if(!dep&&(ch===','||ch==='\n')){if(cur.trim())out.push(cur.trim());cur='';continue}cur+=ch}
+ if(cur.trim())out.push(cur.trim());
+ return out.map(s=>{const m=s.match(/^(.*?\S)\s+((?:(?:가로|세로|높이|폭|지름|약)\s*)*[A-Za-z]{0,2}\d.*)$/);return m&&!/^\d/.test(s)&&!/[×x*]$/.test(m[1])&&/×|mm|cm|px|\dm\b|[AB]\d/.test(m[2])?{k:m[1],v:m[2]}:{k:'',v:s}});
+}
+const phoneNow=()=>matchMedia('(max-width:760px)').matches;
+function specHtml(t){
+ const it=specItems(t);if(!it.length)return '';
+ // 휴대폰은 4가지 넘으면 접어 둠(견적 목록까지 길게 밀지 않게), PC는 펼침
+ return `<details class="case-spec"${phoneNow()&&it.length>3?'':' open'}><summary>실제 사례 규격 <span>${it.length}가지</span></summary><ul>${it.map(x=>`<li>${x.k?`<b>${esc(x.k)}</b> `:''}${esc(x.v)}</li>`).join('')}</ul><p>홈페이지 선택지와 규격이 다르면 담은 뒤 바꾸거나 상담 때 말씀해 주세요.</p></details>`;
+}
 function quoteHtml(d){
  if(!d)return '';
  const {lines,show}=d,what=lines.length===1?`${lines[0].p.name} 구성을`:d.kinds===lines.length?`${d.kinds}가지 구성을`:`${d.kinds}가지 서비스(장바구니 ${lines.length}줄)를`;
+ const li=l=>`<li><p class="case-q-name"><b>${esc(l.p.name)}</b>${l.q.label?` <span>${esc(l.q.label)}</span>`:''}</p><small>담는 사양: ${esc(putText(l))}</small>${show?`<em>${l.price?l.price.toLocaleString('ko-KR')+'원':'상담 후 확정'}</em>`:''}</li>`;
+ // 같은 서비스가 3줄 넘게 이어지면 한 묶음으로 접기(휴대폰은 접힌 채, PC는 펼친 채). 묶음 제목에 줄 수와 합계
+ const groups=[];lines.forEach(l=>{let g=groups.find(x=>x.p.id===l.p.id);if(!g)groups.push(g={p:l.p,ls:[]});g.ls.push(l)});
+ const fold=lines.length>8,phone=phoneNow();
+ const list=fold?groups.map(g=>{if(g.ls.length<3)return g.ls.map(li).join('');const sum=g.ls.reduce((a,x)=>a+(Number(x.q.qty)||1),0);
+   return `<li class="case-q-grp"><details${phone?'':' open'}><summary><b>${esc(g.p.name)}</b> <span>${g.ls.length}줄, 모두 ${sum.toLocaleString('ko-KR')}${unitOf(g.p)}</span></summary><ul>${g.ls.map(li).join('')}</ul></details></li>`}).join(''):lines.map(li).join('');
  return `<section class="wrap case-quote" aria-labelledby="case-quote-h"><div><h2 id="case-quote-h">이 사례 구성으로 견적 받기</h2><p>파란이 이 사례에서 맡은 ${esc(what)} 홈페이지 선택지 중 가장 가까운 사양으로 장바구니에 담습니다. 담으면 금액이 바로 나오고, 수량과 사양을 바꿀 수 있습니다.</p>
-   ${d.caseSpec?`<p class="case-spec-note">실제 사례 규격은 <b>${esc(d.caseSpec)}</b>입니다. 같은 규격이 필요하면 담은 뒤 바꾸거나 상담 때 말씀해 주세요.</p>`:''}
-   <ul>${lines.map(l=>`<li><b>${esc(l.p.name)}</b>${l.q.label?` <span>${esc(l.q.label)}</span>`:''}<small>담는 사양: ${esc(putText(l))}</small>${show?`<em>${l.price?l.price.toLocaleString('ko-KR')+'원':'상담 후 확정'}</em>`:''}</li>`).join('')}</ul>
+   ${d.caseSpec?specHtml(d.caseSpec):''}
+   <ul class="case-q-list${fold?' is-fold':''}">${list}</ul>
    ${show?`<p class="case-total">${priceLine(d)}</p>`:''}</div>
    <div class="case-actions"><a class="button primary" data-case-cart href="${esc(d.href)}">담고 장바구니로 가기</a>${CONSULT}</div></section>`;
 }
 // 서비스 상세의 '견적 구성하기' 칸처럼 늘 보이는 견적 칸: PC는 오른쪽 고정, 폰은 화면 아래 막대.
 // 글 끝 큰 견적 칸이 화면에 들어오거나 지나가면 둘 다 숨김(같은 버튼 두 번 X). 숨길 때는 inert 로 키보드 초점도 막음
 function tidySvc(){const td=document.querySelector('.post-ov-svc td');if(!td)return;const a=[...td.querySelectorAll('a')];if(!a.length||td.textContent.split(',').length===a.length)return;td.textContent='';a.forEach((x,i)=>{if(i)td.append(', ');td.append(x)})}
+// 휴대폰: 한눈에 보기 표가 8줄 넘으면 앞 5줄만 보이고 나머지는 [나머지 n줄 보기]로 펼침(본문까지 한참 내려가지 않게)
+function foldOverview(){
+ const tb=document.querySelector('[data-case-view] .post-overview tbody');if(!tb||!phoneNow()||tb.dataset.fold)return;
+ const rows=[...tb.rows];if(rows.length<=8)return;tb.dataset.fold='1';
+ const rest=rows.slice(5);rest.forEach(r=>r.hidden=true);
+ const b=document.createElement('button');b.type='button';b.className='post-ov-more';b.setAttribute('aria-expanded','false');
+ const names=rest.map(r=>r.cells[0]?.textContent.trim()).filter(Boolean).slice(0,4).join(', ');
+ b.innerHTML=`나머지 ${rest.length}줄 보기 <small>${esc(names)}${rest.length>4?' 등':''}</small>`;
+ b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';rest.forEach(r=>r.hidden=!open);b.setAttribute('aria-expanded',String(open));b.firstChild.nodeValue=open?'접기 ':`나머지 ${rest.length}줄 보기 `;b.querySelector('small').hidden=open});
+ tb.closest('table').after(b);
+}
+// 장소 없는 글(디자인 납품)의 날짜 이름은 「작업 기간」(서버 casePosts.ts 와 같은 규칙). 예전 서버 HTML 이 남아 있어도 맞게
+function factsLabel(){const f=document.querySelector('[data-case-view] .case-facts');if(!f||f.querySelector('.is-venue'))return;const dt=f.querySelector('.is-date dt');if(dt&&dt.textContent.trim()==='행사일')dt.textContent='작업 기간'}
 function setOff(el,off){el.classList.toggle('is-off',off);if(off)el.setAttribute('inert','');else el.removeAttribute('inert')}
 function mountRail(d){
  const box=document.querySelector('[data-case-view]')||document.body;
@@ -143,9 +176,11 @@ function mountRail(d){
  // 같은 서비스는 한 줄로 묶고(현수막 2종 → '현수막·X배너 4개' 아래에 용도별 수량), 제목에 전체 개수
  const groups=[];d.lines.forEach(l=>{let g=groups.find(x=>x.p.id===l.p.id);if(!g)groups.push(g={p:l.p,ls:[]});g.ls.push(l)});
  const row=g=>{const one=g.ls.length===1,l=g.ls[0],sum=g.ls.reduce((a,x)=>a+(Number(x.q.qty)||1),0);
-  const sub=one?(l.q.label||l.short):g.ls.map(x=>`${x.q.label||x.short||g.p.name} ${num(x)}${unitOf(g.p)}`).join(', ');
+  const parts=one?[l.q.label||l.short]:g.ls.map(x=>`${x.q.label||x.short||g.p.name} ${num(x)}${unitOf(g.p)}`),sub=parts.join(', ');
   const flat=x=>String(x||'').replace(/\s/g,''),echo=!sub||flat(g.p.name).includes(flat(sub));
-  return `<li${one?'':' class="is-group"'}><p class="case-rail-row"><b>${esc(g.p.name)}</b><span>${esc(one?qtyText(l):sum.toLocaleString('ko-KR')+unitOf(g.p))}</span></p>${echo?'':`<small>${esc(sub)}</small>`}</li>`};
+  // 묶음 설명은 품목 단위로만 줄을 바꿈(「A4 / 안내판」처럼 이름 가운데서 끊기지 않게)
+  const subHtml=one?esc(sub):parts.map(x=>`<span class="nb">${esc(x)}</span>`).join(', ');
+  return `<li${one?'':' class="is-group"'}><p class="case-rail-row"><b>${esc(g.p.name)}</b><span>${esc(one?qtyText(l):sum.toLocaleString('ko-KR')+unitOf(g.p))}</span></p>${echo?'':`<small>${subHtml}</small>`}</li>`};
  const NOTE=`${d.show&&d.total?`참고 금액 ${d.total.toLocaleString('ko-KR')}원. `:''}홈페이지 선택지 중 가까운 사양으로 담깁니다. 담은 뒤 금액이 바로 나오고, 수량과 사양을 바꿀 수 있습니다.`;
  // 묶인 행 수와 담기는 줄 수가 다르면 글 끝 목록과 같은 숫자를 함께 적음
  const CNT=d.lines.length>groups.length?` <small class="case-cnt">장바구니 ${d.lines.length}줄</small>`:'';
@@ -154,8 +189,14 @@ function mountRail(d){
  // 목록이 길어 상자 안에서 넘치면 아래 끝을 흐리게(더 있다는 표시), 끝까지 내리면 풂
  const ul=aside.querySelector('ul'),fade=()=>ul.classList.toggle('is-more',ul.scrollHeight-ul.clientHeight-ul.scrollTop>4);
  // 목록이 상자 안에서 넘치면 줄을 촘촘하게 해 한 화면에 다 보이게 함(그래도 넘치면 아래 끝 흐림)
- const fit=()=>{aside.classList.remove('is-tight');if(ul.scrollHeight-ul.clientHeight>4)aside.classList.add('is-tight');fade()};
+ // 그래도 넘치면(PC 900px 높이에 12가지 이상) 안내 문장을 한 줄로 줄이고 줄 간격을 더 좁혀 상자 안 스크롤이 생기지 않게
+ const over=()=>ul.scrollHeight-ul.clientHeight>4;
+ const fit=()=>{aside.classList.remove('is-tight','is-tighter');if(over()){aside.classList.add('is-tight');if(over())aside.classList.add('is-tighter')}fade()};
  ul.addEventListener('scroll',fade,{passive:true});addEventListener('resize',fit);requestAnimationFrame(fit);
+ // 「읽는 중」 줄이 나타나거나 바뀌면 목록 자리가 줄어듦 → 다시 맞춤
+ aside._fit=fit;
+ // 글꼴·사진이 늦게 뜨면 줄 높이가 바뀜 → 다 뜬 뒤 다시 맞춤
+ document.fonts?.ready?.then(fit);addEventListener('load',fit,{once:true});
  if(!aside.parentNode)lay.append(aside);
  const bar=document.createElement('aside');bar.className='case-bar';bar.setAttribute('aria-label','이 사례 구성 담기');
  const names=[...new Set(d.lines.map(l=>l.p.name))],sub=names.slice(0,3).join(', ')+(names.length>3?' 등':'');
@@ -178,7 +219,10 @@ function mountToc(){
  const body=document.querySelector('[data-case-view] .post-body');if(!body||body.querySelector('.post-toc'))return;
  const hs=[...body.querySelectorAll(':scope>h2,:scope>section>h2')].filter(h=>h.id!=='post-ov-h'&&h.textContent.trim());if(hs.length<3)return;
  const nav=document.createElement('nav');nav.className='post-toc';nav.id='post-toc';nav.setAttribute('aria-label','이 글의 차례');
- nav.innerHTML='<b>차례</b><ol>'+hs.map((h,i)=>{if(!h.id)h.id='sec-'+(i+1);const t=h.textContent.trim(),k=t.split(/[:：]/)[0].trim();const c1=t.split(',')[0].trim(),name=k.length>=2&&k!==t?k:c1.length>=4&&c1!==t?c1:t.length>22?t.slice(0,21).trim()+'…':t;return `<li><a href="#${esc(h.id)}"${name!==t?` title="${esc(t)}"`:''}>${esc(name)}</a></li>`}).join('')+'</ol>';
+ // 콜론 앞 구역 이름이 다른 소제목과 겹치면(「별관 1층: …」 두 개) 콜론 뒤까지 살려 서로 구분되게
+ const head=t=>t.split(/[:：]/)[0].trim(),cnt={};hs.forEach(h=>{const k=head(h.textContent.trim());cnt[k]=(cnt[k]||0)+1});
+ const cut=t=>t.length>26?t.slice(0,25).trim()+'…':t;
+ nav.innerHTML='<b>차례</b><ol>'+hs.map((h,i)=>{if(!h.id)h.id='sec-'+(i+1);const t=h.textContent.trim(),k=head(t);const c1=t.split(',')[0].trim(),name=k.length>=2&&k!==t?(cnt[k]>1?cut(t.replace(/\s*[:：]\s*/,': ')):k):c1.length>=4&&c1!==t?c1:cut(t);return `<li><a href="#${esc(h.id)}"${name!==t?` title="${esc(t)}"`:''}>${esc(name)}</a></li>`}).join('')+'</ol>';
  const ov=body.querySelector('.post-overview'),phone=matchMedia('(max-width:760px)').matches;
  // 휴대폰은 표가 길어 차례를 표 위에(먼저 건너뛸 수 있게), PC는 표 아래
  if(ov&&!phone)ov.after(nav);else if(ov){ov.before(nav);nav.classList.add('is-top')}else body.prepend(nav);
@@ -186,7 +230,7 @@ function mountToc(){
  const links=[...nav.querySelectorAll('a')];let t=0;
  const now=()=>{t=0;let i=-1;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<Math.max(160,innerHeight*.4))i=n});
   links.forEach((a,n)=>{if(n===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-  const el=document.querySelector('[data-now]');if(el){el.hidden=i<0;if(i>=0)el.innerHTML=`읽는 중: <b>${esc(links[i].textContent)}</b> (${i+1}/${hs.length}) <a href="#post-toc">차례</a>`}};
+  const el=document.querySelector('[data-now]');if(el){const was=el.hidden;el.hidden=i<0;if(i>=0)el.innerHTML=`읽는 중: <b>${esc(links[i].textContent)}</b> (${i+1}/${hs.length}) <a href="#post-toc">차례</a>`;if(was!==el.hidden)el.closest('.case-rail')?._fit?.()}};
  addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(now)},{passive:true});now();
 }
 // 글 끝: 다른 진행 사례 3건과 전체 보기(다 읽은 사람이 갈 곳)
@@ -210,12 +254,18 @@ function justify(){
   const ars=as.map(a=>{const i=a.querySelector('img'),w=Number(i?.getAttribute('width')),h=Number(i?.getAttribute('height'));return w>0&&h>0?w/h:0});
   if(ars.some(r=>!r))return;
   as.forEach((a,i)=>a.style.setProperty('--ar',ars[i].toFixed(4)));
+  // 2:1 넘는 넓은 사진이 끼면 휴대폰(600px 아래)에서는 한 줄에 하나씩 쌓음(나란히 두면 70px 높이로 납작)
+  if(ars.some(r=>r>=2))fig.classList.add('has-wide');
+  // 시안 모음 판 묶음도 휴대폰에서는 한 장씩(나란히 두면 판 속 이름표가 읽히지 않음)
+  else if(as.length===2&&/시안|모음|목업/.test(fig.querySelector('figcaption')?.textContent||''))fig.classList.add('has-wide','is-boards');
   const brk=(after,cls)=>{const b=document.createElement('i');b.className='post-brk'+(cls?' '+cls:'');b.setAttribute('aria-hidden','true');after.after(b)};
   if(as.length===4)brk(as[1]);
   else if(as.length===3)brk(ars[0]>=1.2?as[0]:as[1],'is-m');
   else if(as.length>4)as.forEach((a,i)=>{if(i%3===2&&i<as.length-1)brk(a)});
   fig.classList.add('is-just');
  });
+ // 한 장짜리 시안 모음 판(설명·대체 문구에 시안·모음·목업): 휴대폰에서 화면 끝까지 넓히고 「눌러서 크게」 글자 표시
+ document.querySelectorAll('[data-case-view] .post-photos.n1').forEach(fig=>{const i=fig.querySelector('a img'),t=(fig.querySelector('figcaption')?.textContent||'')+' '+(i?.alt||'');if(/시안|모음|목업/.test(t))fig.classList.add('is-board')});
 }
 // 긴 글에서 얼마나 읽었는지: 휴대폰 아래 막대 위 가는 선, PC는 화면 맨 위 가는 선(--read 0~1)
 function readLine(){
@@ -233,7 +283,7 @@ async function postView(){
  // 서버가 넣어 둔 글 데이터(#case-data)가 있으면 그것으로 견적 칸만 그림(미리보기 초안 포함)
  if(ssr&&ssr===slug){let c=null;try{c=JSON.parse(document.getElementById('case-data')?.textContent||'null')}catch{}
   if(!c){const l=await get('post',slug);c=l?.[0]}
-  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();tidySvc();keepDims();justify();readLine();mountMore(slug);return}
+  if(c){const d=await quoteData(c),q=box.querySelector('[data-case-quote]');if(q)q.innerHTML=quoteHtml(d);mountRail(d)}mountToc();tidySvc();factsLabel();foldOverview();keepDims();justify();readLine();mountMore(slug);return}
  const list=slug?await get('post',slug):null,c=list?.[0];
  if(!c){box.innerHTML=`<section class="page-intro wrap"><h1>사례를 찾을 수 없습니다.</h1><p>${list?'주소가 바뀌었거나 게시가 내려간 사례입니다.':'사례 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}</p><a class="button primary" href="/work/">진행 사례 전체 보기 ${ARROW}</a></section>`;return}
  document.title=c.title+' | 파란컴퍼니';
@@ -254,7 +304,7 @@ async function postView(){
   <div class="wrap post-body">${body}${faqs.length?`<section class="post-faq" aria-labelledby="post-faq-h"><h2 id="post-faq-h">자주 묻는 질문</h2>${faqs.join('')}</section>`:''}</div></article>
   <div data-case-quote>${quoteHtml(qd)}</div>
   ${(c.quote||[]).length?'':`<section class="wrap"><div class="callout"><h2>비슷한 결과물이 필요하신가요?</h2><p>필요한 서비스만 골라 상담하세요. 사양과 수량을 정하면 견적을 안내합니다.</p><a class="button primary" href="/request/?mode=consult">상담 요청하기 ${ARROW}</a></div></section>`}`;
- mountRail(qd);mountToc();tidySvc();keepDims();justify();readLine();mountMore(slug);
+ mountRail(qd);mountToc();tidySvc();factsLabel();foldOverview();keepDims();justify();readLine();mountMore(slug);
 }
 
 // ---- 서비스 상세: 이 서비스로 진행한 사례 글 (FAQ 앞) ----
